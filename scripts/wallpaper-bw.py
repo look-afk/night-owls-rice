@@ -34,6 +34,14 @@ def state_brightness() -> int:
         return 0
 
 
+def state_dim() -> int:
+    """Прозрачность затемнения из Super+Z: 0..100 (100 — светлая картинка)."""
+    try:
+        return int(json.loads(STATE_PATH.read_text()).get("wallpaper_dim", 0))
+    except Exception:
+        return 0
+
+
 def state_grid_smooth() -> int:
     """Сглаживание сетки тона из Super+Z: 0..100 (0 — как в оригинале)."""
     try:
@@ -75,9 +83,11 @@ def to_bw(src: Path, brightness: int | None = None, grid_smooth: int | None = No
         return src
     bright = state_brightness() if brightness is None else int(brightness)
     bright = max(-60, min(150, bright))
+    dim = state_dim()
+    bright = max(-60, min(150, bright + round(dim * 0.9)))
     smooth = state_grid_smooth() if grid_smooth is None else int(grid_smooth)
     smooth = max(0, min(100, smooth))
-    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
+    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "") + (f"d{dim}" if dim else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
         shutil.copy2(dst, CURRENT)

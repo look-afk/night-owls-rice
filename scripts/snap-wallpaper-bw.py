@@ -49,6 +49,14 @@ def state_grid_smooth() -> int:
         return 0
 
 
+def state_dim() -> int:
+    """Прозрачность затемнения из Super+Z: 0..100."""
+    try:
+        return int(json.loads(RICE_STATE.read_text()).get("wallpaper_dim", 0))
+    except Exception:
+        return 0
+
+
 def is_paused() -> bool:
     try:
         return bool(json.loads(PAUSED.read_text()).get("paused", False))
@@ -88,7 +96,7 @@ def uri_to_path(uri: str) -> Path | None:
 def original_stem(path: Path) -> str:
     """bw/ushio-bw.jpg -> 'ushio' (чтобы найти позицию в цветной очереди)."""
     stem = path.stem
-    return re.sub(r"-bw[+-]?\d*(g\d+)?$", "", stem)
+    return re.sub(r"-bw(?:g\d+)?(?:d\d+)?[+-]?\d*$", "", stem)
 
 
 def find_current_index(wallpapers: list[Path]) -> int:
@@ -108,9 +116,10 @@ def find_current_index(wallpapers: list[Path]) -> int:
 
 def to_bw(src: Path) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
-    bright = max(-60, min(150, state_brightness()))
+    dim = state_dim()
+    bright = max(-60, min(150, state_brightness() + round(dim * 0.9)))
     smooth = max(0, min(100, state_grid_smooth()))
-    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
+    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "") + (f"d{dim}" if dim else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     # Кэш: таймер крутит часто, конвертировать по кругу незачем.
     if not (dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime):

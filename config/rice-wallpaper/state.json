@@ -4,5 +4,6 @@
   "static_file": null,
   "video_file": null,
   "wallpaper_brightness": 0,
-  "wallpaper_grid_smooth": 0
+  "wallpaper_grid_smooth": 0,
+  "wallpaper_dim": 0
 }

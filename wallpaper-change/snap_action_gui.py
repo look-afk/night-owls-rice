@@ -566,6 +566,29 @@ class SnapActionApp(Gtk.Application):
             xalign=0, wrap=True)
         grid_hint.add_css_class("mono")
         sp.append(grid_hint)
+        # Прозрачность затемнения: 0 — как есть (тёмное), 100 — светлая картинка.
+        dim_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        dim_caption = Gtk.Label(label="Прозрачность затемнения:", xalign=0)
+        dim_caption.add_css_class("opt-title")
+        dim_row.append(dim_caption)
+        adj_dim = Gtk.Adjustment(lower=0, upper=100, step_increment=5, page_increment=10)
+        self._dim_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj_dim)
+        self._dim_scale.set_hexpand(True)
+        self._dim_scale.set_value(float(self._rice_state().get("wallpaper_dim", 0) or 0))
+        self._dim_value = Gtk.Label(label=f"{int(self._dim_scale.get_value())}%")
+        self._dim_value.set_size_request(52, -1)
+        self._dim_scale.connect(
+            "value-changed",
+            lambda s: self._dim_value.set_text(f"{int(s.get_value())}%"))
+        adj_dim.connect("value-changed", lambda *_: self._schedule_dim_apply())
+        dim_row.append(self._dim_scale)
+        dim_row.append(self._dim_value)
+        sp.append(dim_row)
+        dim_hint = Gtk.Label(
+            label="0 — как сейчас; 100 — убрать затемнение обоев (стать светлее)",
+            xalign=0, wrap=True)
+        dim_hint.add_css_class("mono")
+        sp.append(dim_hint)
         sp.append(Gtk.Separator())
 
         # Tone toggles moved here from the old gear expansion.
@@ -692,6 +715,8 @@ class SnapActionApp(Gtk.Application):
                 else "Звук видео: ВЫКЛ (включить)")
         if getattr(self, "_grid_scale", None) is not None:
             self._grid_scale.set_value(float(100 - int(state.get("wallpaper_grid_smooth", 0) or 0)))
+        if getattr(self, "_dim_scale", None) is not None:
+            self._dim_scale.set_value(float(state.get("wallpaper_dim", 0) or 0))
         if self._interval_hint is not None:
             self._interval_hint.set_text(
                 f"сейчас: каждые {current_interval()} сек (таймер)")
@@ -719,6 +744,23 @@ class SnapActionApp(Gtk.Application):
             return
         visible = int(self._grid_scale.get_value())
         self._run_rice_cli(["set-grid", str(100 - visible)])
+
+    def _apply_dim(self) -> None:
+        if getattr(self, "_dim_scale", None) is None:
+            return
+        value = int(self._dim_scale.get_value())
+        self._run_rice_cli(["set-dim", str(value)])
+
+    def _schedule_dim_apply(self) -> None:
+        tid = getattr(self, "_dim_timeout", None)
+        if tid:
+            GLib.source_remove(tid)
+        self._dim_timeout = GLib.timeout_add(700, self._apply_dim_once)
+
+    def _apply_dim_once(self) -> bool:
+        self._apply_dim()
+        self._dim_timeout = None
+        return GLib.SOURCE_REMOVE
 
     def _schedule_grid_apply(self) -> None:
         tid = getattr(self, "_grid_timeout", None)
