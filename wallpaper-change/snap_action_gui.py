@@ -541,16 +541,17 @@ class SnapActionApp(Gtk.Application):
         next_btn.add_css_class("opt")
         next_btn.connect("clicked", lambda *_: self._rice_next())
         sp.append(next_btn)
-        # Сетка тона на обоях (полутоновый растр в артах): слайдер сглаживания
-        # 0..100 (0 — как в оригинале, 100 — сетки нет). Применяется движком.
+        # Сетка тона на обоях (полутоновый растр в артах): слайдер ПРОЗРАЧНОСТИ
+        # сетки 0..100 (0 — сетки нет, сглажена; 100 — как в оригинале).
+        # Внутри движок хранит обратную величину wallpaper_grid_smooth.
         grid_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        grid_caption = Gtk.Label(label="Сетка на обоях:", xalign=0)
+        grid_caption = Gtk.Label(label="Прозрачность сетки:", xalign=0)
         grid_caption.add_css_class("opt-title")
         grid_row.append(grid_caption)
         adj = Gtk.Adjustment(lower=0, upper=100, step_increment=5, page_increment=10)
         self._grid_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj)
         self._grid_scale.set_hexpand(True)
-        self._grid_scale.set_value(float(self._rice_state().get("wallpaper_grid_smooth", 0) or 0))
+        self._grid_scale.set_value(float(100 - int(self._rice_state().get("wallpaper_grid_smooth", 0) or 0)))
         self._grid_value = Gtk.Label(label=f"{int(self._grid_scale.get_value())}%")
         self._grid_value.set_size_request(52, -1)
         self._grid_scale.connect(
@@ -561,7 +562,7 @@ class SnapActionApp(Gtk.Application):
         grid_row.append(self._grid_value)
         sp.append(grid_row)
         grid_hint = Gtk.Label(
-            label="0 — как в оригинале; правее — сетка тона сглаживается и пропадает (к видео не применяется)",
+            label="0 — сетки нет; 100 — как в оригинале (к видео не применяется)",
             xalign=0, wrap=True)
         grid_hint.add_css_class("mono")
         sp.append(grid_hint)
@@ -690,7 +691,7 @@ class SnapActionApp(Gtk.Application):
                 "Звук видео: ВКЛ (выключить)" if state.get("video_muted") is False
                 else "Звук видео: ВЫКЛ (включить)")
         if getattr(self, "_grid_scale", None) is not None:
-            self._grid_scale.set_value(float(state.get("wallpaper_grid_smooth", 0) or 0))
+            self._grid_scale.set_value(float(100 - int(state.get("wallpaper_grid_smooth", 0) or 0)))
         if self._interval_hint is not None:
             self._interval_hint.set_text(
                 f"сейчас: каждые {current_interval()} сек (таймер)")
@@ -716,8 +717,8 @@ class SnapActionApp(Gtk.Application):
     def _apply_grid(self) -> None:
         if getattr(self, "_grid_scale", None) is None:
             return
-        value = int(self._grid_scale.get_value())
-        self._run_rice_cli(["set-grid", str(value)])
+        visible = int(self._grid_scale.get_value())
+        self._run_rice_cli(["set-grid", str(100 - visible)])
 
     def _schedule_grid_apply(self) -> None:
         tid = getattr(self, "_grid_timeout", None)
