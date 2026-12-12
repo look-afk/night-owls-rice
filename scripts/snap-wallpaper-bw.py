@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Снап-обои в монохроме: та же очередь ~/Wallpapers, но результат ч/б.
+"""Смена обоев из очереди ~/Wallpapers с сохранением исходных цветов.
 
 Заменяет SNAP_WALLPAPER_COMMAND в snap-wallpaper.service.
 Логика: как smooth-wallpaper-slideshow (следующая картинка по имени,
-учёт паузы wallpaper-paused.json), только ставит bw-версию, а не цветную,
-и не вызывает tone_sync.py — акцент остаётся белым.
+учёт паузы wallpaper-paused.json), сохраняет исходные цвета и не вызывает tone_sync.py.
 
-  snap-wallpaper-bw.py            # следующая картинка -> ч/б и в GNOME, и в hyprpaper
+  snap-wallpaper-bw.py            # следующая картинка -> цветная версия в GNOME и hyprpaper
   snap-wallpaper-bw.py --dry-run  # только показать, что будет следующей
   snap-wallpaper-bw.py --force    # ручная смена (снап): менять даже при паузе
 
@@ -34,7 +33,7 @@ RICE_STATE = Path.home() / ".config/rice-wallpaper/state.json"
 
 
 def state_brightness() -> int:
-    """Калибровка яркости из Super+Z: -60..150 (0 — как есть)."""
+    """Яркость из настройки обоев: 0..150 (только осветление; 0 — как есть)."""
     try:
         return int(json.loads(RICE_STATE.read_text()).get("wallpaper_brightness", 0))
     except Exception:
@@ -45,14 +44,6 @@ def state_grid_smooth() -> int:
     """Сглаживание сетки тона из Super+Z: 0..100 (0 — как в оригинале)."""
     try:
         return int(json.loads(RICE_STATE.read_text()).get("wallpaper_grid_smooth", 0))
-    except Exception:
-        return 0
-
-
-def state_dim() -> int:
-    """Прозрачность затемнения из Super+Z: 0..100."""
-    try:
-        return int(json.loads(RICE_STATE.read_text()).get("wallpaper_dim", 0))
     except Exception:
         return 0
 
@@ -94,9 +85,9 @@ def uri_to_path(uri: str) -> Path | None:
 
 
 def original_stem(path: Path) -> str:
-    """bw/ushio-bw.jpg -> 'ushio' (чтобы найти позицию в цветной очереди)."""
+    """кэш/ushio-color.jpg -> 'ushio' (чтобы найти позицию в очереди)."""
     stem = path.stem
-    return re.sub(r"-bw(?:g\d+)?(?:d\d+)?[+-]?\d*$", "", stem)
+    return re.sub(r"-(?:bw|color)[+-]?\d*(g\d+)?$", "", stem)
 
 
 def find_current_index(wallpapers: list[Path]) -> int:
@@ -106,7 +97,7 @@ def find_current_index(wallpapers: list[Path]) -> int:
     for i, p in enumerate(wallpapers):
         if p.resolve() == cur.resolve():
             return i
-    # Текущая картинка — ч/б копия: ищем оригинал по стему
+    # Текущая картинка — копия из кэша: ищем оригинал по стему
     stem = original_stem(cur)
     for i, p in enumerate(wallpapers):
         if p.stem == stem:
@@ -114,19 +105,18 @@ def find_current_index(wallpapers: list[Path]) -> int:
     return -1
 
 
-def to_bw(src: Path) -> Path:
+def render_color(src: Path) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
-    dim = state_dim()
-    bright = max(-60, min(150, state_brightness() + round(dim * 0.9)))
+    bright = max(0, min(150, state_brightness()))
     smooth = max(0, min(100, state_grid_smooth()))
-    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "") + (f"d{dim}" if dim else "")
+    suffix = "-color" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     # Кэш: таймер крутит часто, конвертировать по кругу незачем.
     if not (dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime):
-        from PIL import Image, ImageEnhance, ImageOps
+        from PIL import Image, ImageEnhance
 
         with Image.open(src) as im:
-            im = ImageOps.autocontrast(ImageOps.grayscale(im.convert("RGB")))
+            im = im.convert("RGB")
             if bright:
                 factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
                 im = ImageEnhance.Brightness(im).enhance(factor)
@@ -163,10 +153,10 @@ def main() -> int:
         return 1
     idx = find_current_index(wallpapers)
     nxt = wallpapers[0] if idx == -1 else wallpapers[(idx + 1) % len(wallpapers)]
-    print(f"следующая: {nxt.name} -> {BW_DIR / (nxt.stem + '-bw.jpg')}")
+    print(f"следующая: {nxt.name} -> цветная обработанная версия в {BW_DIR}")
     if dry:
         return 0
-    apply(to_bw(nxt))
+    apply(render_color(nxt))
     return 0
 
 

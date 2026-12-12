@@ -2,7 +2,7 @@
 
 # Night Owls Rice
 
-**Строгий чёрно-белый GNOME на Ubuntu 26.04** — стекло, монохромные обои, видео-фон Hanabi, смена обоев по хлопку, музыка из «Yofukashi no Uta».
+**Монохромная среда GNOME на Ubuntu 26.04** — стекло, обои в исходных цветах, видео-фон Hanabi, смена обоев по хлопку, музыка из «Yofukashi no Uta».
 
 [![GNOME](https://img.shields.io/badge/GNOME-50-111111?style=flat-square&logo=gnome)](https://www.gnome.org/)
 [![Wayland](https://img.shields.io/badge/Wayland-native-111111?style=flat-square)](https://wayland.freedesktop.org/)
@@ -14,7 +14,7 @@
 
 </div>
 
-> Только чёрный, белый и серый. Никаких цветных акцентов: выбранное — белым по чёрному, окна и меню — тёмное стекло, обои — монохром.
+> Только чёрный, белый и серый. Никаких цветных акцентов: выбранное — белым по чёрному, окна и меню — тёмное стекло, слайдшоу сохраняет исходные цвета.
 
 ---
 
@@ -24,7 +24,7 @@
 |---|---|
 | **Стеклянный интерфейс** | Полупрозрачные GTK-окна и диалоги (`gtk/gtk.css`), меню рабочего стола, поповеры GNOME Shell и модальные диалоги (`gnome-shell/clippy-glass.css`). Blur my Shell размывает **неактивные** окна и меню (активное окно остаётся плотным — иначе текст сливается с обоями). |
 | **Плотная верхняя панель** | Убраны «гига-пробелы» Yaru: у индикаторов компактные отступы, Vitals держит свою стоковую геометрию (11 px между датчиками, иконки в GNOME-стиле — `icon-style=1`). |
-| **Обои: 3 режима** | Статика / видео (Hanabi) / ч/б слайдшоу каждые 15 сек + смена по хлопку. Переключение — `Super+Z` (snap GUI) или CLI `rice-wallpaper-engine`. Там же — слайдер прозрачности сетки тона на обоях (0 — сетки нет, 100 — как в оригинале) и слайдер прозрачности затемнения (0 — как сейчас, 100 — светлая картинка). |
+| **Обои: 3 режима** | Статика / видео (Hanabi) / цветное слайдшоу каждые 15 сек + смена по хлопку. Переключение — `Super+Z` (snap GUI) или CLI `rice-wallpaper-engine`. Там же — слайдер прозрачности сетки тона на обоях (0 — сетки нет, 100 — как в оригинале). |
 | **Snap по хлопку** | Демон `wallpaper-change/` слушает хлопок/снап и меняет обои; настройки — окно «Щелчок» по `Super+Z`, раздел «Обои (Ricing)`. |
 | **Буфер обмена** | Clippy вместо CopyQ: история, поиск, `Super+V`, приватный режим `Super+Shift+P`. |
 | **Музыка** | Navidrome + Feishin, плейлист **Night Owls**: OST «Yofukashi no Uta» (Yoshiaki Dewa, 49 треков) + Creepy Nuts. |
@@ -71,7 +71,7 @@ ricing/
 ├── kitty/ alacritty/ fastfetch/ btop/ starship/ bash/
 ├── scripts/
 │   ├── wallpaper-engine.py      # 3 режима обоев (CLI: rice-wallpaper-engine)
-│   ├── wallpaper-bw.py          # картинка → ч/б копия в bw/
+│   ├── wallpaper-bw.py          # обработка картинки с сохранением цвета
 │   ├── snap-wallpaper-bw.py     # следующая картинка очереди (таймер/снап)
 │   ├── smooth-wallpaper-slideshow
 │   ├── make-video-wallpaper.py  # видео-луп из картинки (зум, --bw)
@@ -140,7 +140,6 @@ CLI обоев в любом случае:
 ```bash
 rice-wallpaper-engine status
 rice-wallpaper-engine set-mode static|video|slideshow
-rice-wallpaper-engine set-dim 0..100      # убрать затемнение обоев (тот же слайдер — в Super+Z)
 rice-wallpaper-engine set-grid 0..100   # сглаживание сетки тона: 100 — сетки нет (слайдер в Super+Z показывает прозрачность: 0 — нет, 100 — оригинал)
 rice-wallpaper-engine sound on|off|toggle   # осторожно со звуком Hanabi
 rice-wallpaper-engine next

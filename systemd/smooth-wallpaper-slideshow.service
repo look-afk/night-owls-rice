@@ -1,5 +1,5 @@
 [Unit]
-Description=Advance smooth wallpaper slideshow (rice, B/W)
+Description=Advance smooth wallpaper slideshow (rice, color)
 
 [Service]
 Type=oneshot

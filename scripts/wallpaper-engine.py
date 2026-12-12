@@ -39,8 +39,7 @@ SNAP_SVC = "snap-wallpaper.service"
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 VID_EXTS = {".mp4", ".webm", ".mkv", ".mov", ".gif"}
 DEFAULT = {"mode": "slideshow", "video_muted": True, "static_file": None, "video_file": None,
-           "wallpaper_brightness": 0, "wallpaper_grid_smooth": 0,
-           "wallpaper_dim": 0}
+           "wallpaper_brightness": 35, "wallpaper_grid_smooth": 0}
 
 
 # --- состояние ---
@@ -141,7 +140,7 @@ def apply_image_bright(chosen: Path, state: dict) -> None:
 
 
 def _current_source() -> Path | None:
-    """Оригинал текущих обоев по gsettings (bw-копия -> исходник по стему)."""
+    """Оригинал текущих обоев по gsettings (кэш-копия -> исходник по стему)."""
     try:
         out = subprocess.check_output(
             ["gsettings", "get", "org.gnome.desktop.background", "picture-uri"],
@@ -154,7 +153,7 @@ def _current_source() -> Path | None:
     cur = Path(out)
     if not cur.is_file():
         return None
-    stem = re.sub(r"-bw(?:g\d+)?(?:d\d+)?[+-]?\d*$", "", cur.stem)
+    stem = re.sub(r"-(?:bw|color)[+-]?\d*(g\d+)?$", "", cur.stem)
     for folder in (DIR_SLIDESHOW, DIR_STATIC, WALL):
         for f in list_media(folder, IMG_EXTS):
             if f.stem == stem:
@@ -163,8 +162,8 @@ def _current_source() -> Path | None:
 
 
 def set_brightness(value: int) -> int:
-    """Калибровка яркости обоев (-60..150, 0 — как есть): state + перерендер текущих."""
-    value = max(-60, min(150, value))
+    """Яркость обоев (0..150, только осветление; 0 — как есть): state + перерендер текущих."""
+    value = max(0, min(150, value))
     state = load_state()
     state["wallpaper_brightness"] = value
     save_state(state)
@@ -181,29 +180,6 @@ def set_brightness(value: int) -> int:
     else:
         run_slideshow_once()
     print(f"яркость обоев: {value:+d}%")
-    return 0
-
-
-def set_dim(value: int) -> int:
-    """Прозрачность затемнения обоев 0..100: 0 — системное затемнение,
-    100 — картинка как есть (светлая). Перерендеривает текущие обои."""
-    value = max(0, min(100, value))
-    state = load_state()
-    state["wallpaper_dim"] = value
-    save_state(state)
-    if state.get("mode") == "video":
-        print(f"затемнение сохранено: {value}% (к видео не применяется)")
-        return 0
-    src = _current_source()
-    if src is not None:
-        subprocess.run([sys.executable, str(BW_SCRIPT), str(src)], capture_output=True, timeout=120)
-    elif state.get("mode") == "static":
-        chosen = pick_preferred(list_media(DIR_STATIC, IMG_EXTS), state.get("static_file"))
-        if chosen is not None:
-            subprocess.run([sys.executable, str(BW_SCRIPT), str(chosen)], capture_output=True, timeout=120)
-    else:
-        run_slideshow_once()
-    print(f"прозрачность затемнения обоев: {value}%")
     return 0
 
 
@@ -341,8 +317,7 @@ def status() -> int:
     print(f"mode={state.get('mode')} static={state.get('static_file')} "
           f"video={state.get('video_file')} muted={state.get('video_muted')} "
           f"brightness={int(state.get('wallpaper_brightness', 0) or 0):+d}% "
-          f"grid_smooth={int(state.get('wallpaper_grid_smooth', 0) or 0)}% "
-          f"dim={int(state.get('wallpaper_dim', 0) or 0)}%")
+          f"grid_smooth={int(state.get('wallpaper_grid_smooth', 0) or 0)}%")
     print(f"timer={systemctl('is-active', TIMER)} snap={systemctl('is-active', SNAP_SVC)} "
           f"hanabi_enabled={hanabi_on} hanabi_path={subprocess.run(['gsettings','get',HANABI_SCHEMA,'video-path'],capture_output=True,text=True).stdout.strip()}")
     return 0
@@ -364,12 +339,6 @@ def main() -> int:
             return set_sound(True)
         if args[1] == "toggle":
             return set_sound(not load_state().get("video_muted", True))
-    if cmd in ("dim", "set-dim") and len(args) == 2:
-        try:
-            return set_dim(int(args[1]))
-        except ValueError:
-            print("затемнение — целое число 0..100", file=sys.stderr)
-            return 2
     if cmd in ("grid", "set-grid") and len(args) == 2:
         try:
             return set_grid(int(args[1]))
@@ -380,7 +349,7 @@ def main() -> int:
         try:
             return set_brightness(int(args[1]))
         except ValueError:
-            print("яркость — целое число -60..150", file=sys.stderr)
+            print("яркость — целое число 0..150", file=sys.stderr)
             return 2
     if cmd == "next":
         return next_item()

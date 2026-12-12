@@ -188,3 +188,23 @@ dialog .dialog-action-area button:hover,
 messagedialog .dialog-action-area button:hover {
   background-color: rgba(255, 255, 255, 0.10);
 }
+
+/* ===== DING: ПОЛНОСТЬЮ ПРОЗРАЧНОЕ окно рабочего стола =====
+ * Окно DING (иконки на рабочем столе) максимизировано и без исключения
+ * выше красилось в rgba(12,12,12,0.94) — чёрный слой поверх обоев.
+ * Селекторы с тремя классами специфичнее window.maximized.background. */
+window.desktopwindow,
+window.desktopwindow.background,
+window.desktopwindow.maximized,
+window.desktopwindow.fullscreen,
+window.desktopwindow.maximized.background,
+window.desktopwindow.fullscreen.background {
+  background-color: rgba(0, 0, 0, 0);
+  background-image: none;
+}
+
+window.desktopwindow eventbox,
+window.desktopwindow fixed {
+  background-color: transparent;
+  background-image: none;
+}
