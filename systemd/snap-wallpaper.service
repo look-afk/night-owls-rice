@@ -1,0 +1,14 @@
+[Unit]
+Description=Finger snap triggered wallpaper change (Super+Z snap GUI)
+After=smooth-wallpaper-slideshow.timer
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ricing/wallpaper-change
+ExecStart=/usr/bin/python3 %h/ricing/wallpaper-change/snap_wallpaper.py
+Restart=always
+RestartSec=5s
+Environment=SNAP_WALLPAPER_COMMAND=%h/.local/bin/rice-snap-wallpaper
+
+[Install]
+WantedBy=default.target

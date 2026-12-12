@@ -1,0 +1,57 @@
+# Alacritty в той же монохромной палитре, что Kitty (раньше был тёплый #1a1110).
+[window]
+padding = { x = 12, y = 12 }
+opacity = 0.94
+dynamic_padding = true
+decorations = "full"
+
+[font]
+family = "JetBrains Mono"
+size = 12.0
+
+[colors.primary]
+background = "#000000"
+foreground = "#ffffff"
+
+[colors.cursor]
+cursor = "#ffffff"
+text = "#000000"
+
+[colors.selection]
+background = "#ffffff"
+text = "#000000"
+
+# ANSI-градиент чёрный→белый, как в kitty.conf
+[colors.normal]
+black = "#000000"
+red = "#1f1f1f"
+green = "#3a3a3a"
+yellow = "#555555"
+blue = "#707070"
+magenta = "#8b8b8b"
+cyan = "#a6a6a6"
+white = "#c2c2c2"
+
+[colors.bright]
+black = "#2e2e2e"
+red = "#4d4d4d"
+green = "#6b6b6b"
+yellow = "#8a8a8a"
+blue = "#a8a8a8"
+magenta = "#c7c7c7"
+cyan = "#e3e3e3"
+white = "#ffffff"
+
+[scrolling]
+history = 5000
+multiplier = 3
+
+[cursor]
+style = { shape = "Block", blinking = "Blink" }
+
+[mouse]
+hide_when_typing = true
+
+[bell]
+animation = "EaseOutQuad"
+duration = 0

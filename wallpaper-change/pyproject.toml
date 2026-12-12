@@ -1,0 +1,18 @@
+[project]
+name = "wallpaper-change"
+version = "0.1.0"
+description = "Advance a smooth GNOME wallpaper slideshow through ~/Wallpapers."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+wallpaper-change = "wallpaper_change:main"
+snap-wallpaper = "snap_wallpaper:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["wallpaper_change"]

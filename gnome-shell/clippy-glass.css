@@ -1,0 +1,108 @@
+/* === Night Owls glass overrides (local) ===
+ * Полупрозрачные поповеры GNOME Shell: Clippy, меню топбара, календарь.
+ * Источник: ~/ricing/gnome-shell/clippy-glass.css
+ * Применяется в stylesheet.css расширения Clippy, потому что User Themes
+ * не установлен. После обновления Clippy: ./scripts/apply-clippy-glass.sh
+ */
+
+.popup-menu-content,
+.candidate-popup-content {
+  background-color: rgba(10, 10, 10, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+}
+
+.popup-menu-item {
+  border-radius: 12px;
+  padding: 7px 10px;
+}
+
+.popup-menu-item:focus,
+.popup-menu-item:hover,
+.popup-menu-item.selected {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.popup-separator-menu-item {
+  background-color: rgba(255, 255, 255, 0.10);
+  height: 1px;
+  margin: 4px 8px;
+}
+
+.ci-history-search-entry {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #ffffff;
+}
+
+/* === Стеклянные модальные диалоги GNOME Shell ===
+ * Выключение/перезагрузка, polkit, смена пароля и т.п. */
+.modal-dialog {
+  background-color: rgba(14, 14, 14, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* === Компактная верхняя панель ===
+ * Yaru даёт каждому индикатору -natural-hpadding: 12px,
+ * из-за чего между иконками получаются огромные промежутки.
+ * !important нужен потому, что тема Yaru загружается с более высоким
+ * приоритетом, чем stylesheet расширения. */
+#panel .panel-button {
+  -natural-hpadding: 9px !important;
+  -minimum-hpadding: 4px !important;
+}
+#panel .panel-button.clock-display {
+  -natural-hpadding: 12px !important;
+}
+#panel .panel-button .system-status-icon {
+  padding: 0 3px !important;
+  margin: 0 2px !important;
+}
+#panel .panel-button .panel-status-indicators-box {
+  spacing: 6px !important;
+}
+/* Иконки внутри общей «таблетки» быстрых настроек не раздуваем. */
+#panel .panel-button .panel-status-indicators-box > .system-status-icon {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Vitals: возвращаем стоковую геометрию (spacing: 11px, padding: 3px
+ * и родные margin-right иконок). Общее правило .system-status-icon выше
+ * иначе сжимает margin иконок Vitals до 1px — цифры прилипают к иконкам. */
+#panel .vitals-panel-menu {
+  spacing: 11px !important;
+  padding: 3px;
+}
+#panel .vitals-panel-menu .vitals-panel-icon {
+  padding: 0 !important;
+  margin: 0 !important;
+  margin-right: 6px !important;
+}
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-battery { margin-right: 4px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-processor { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-fan { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-gpu { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-memory { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-network-rx { margin-right: 3px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-network { margin-right: 5px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-network-tx { margin-right: 3px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-storage { margin-right: 5px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-system { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-temperature { margin-right: 2px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-gnome.vitals-panel-icon-voltage { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-battery { margin-right: 4px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-processor { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-fan { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-gpu { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-memory { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-network-rx { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-network { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-network-tx { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-storage { margin-right: 4px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-system { margin-right: 6px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-temperature { margin-right: 3px !important; }
+#panel .vitals-panel-menu .vitals-panel-icon-original.vitals-panel-icon-voltage { margin-right: 3px !important; }

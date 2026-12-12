@@ -1,0 +1,24 @@
+# --- Медиа: только локально, в git не попадает (у каждого свои файлы) ---
+wallpapers/*
+!wallpapers/README.md
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.opus
+*.wav
+*.mp4
+*.webm
+*.mkv
+
+# --- Служебное ---
+backup/
+vendor/
+__pycache__/
+*.py[cod]
+.DS_Store
+*~
+*.log
+
+music/**/*.jpg
+music/**/*.png

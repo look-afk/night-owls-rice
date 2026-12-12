@@ -1,0 +1,190 @@
+/*
+ * Монохромный акцент для GTK3/GTK4/Libadwaita поверх Adwaita-dark.
+ * Убивает синий Yaru-accent: выбранное — белым по чёрному.
+ */
+@define-color accent_color #ffffff;
+@define-color accent_bg_color #ffffff;
+@define-color accent_fg_color #000000;
+@define-color success_bg_color #ffffff;
+@define-color success_fg_color #000000;
+@define-color warning_bg_color #a6a6a6;
+@define-color warning_fg_color #000000;
+@define-color error_bg_color #ffffff;
+@define-color error_fg_color #000000;
+
+/* Скругление окон чуть мягче стокового — в духе decoration.rounding = 12 */
+window,
+headerbar,
+.titlebar {
+  border-radius: 12px 12px 0 0;
+}
+
+window.maximized,
+window.fullscreen {
+  border-radius: 0;
+}
+
+/* Тонкие нейтральные скроллбары */
+scrollbar slider {
+  background-color: rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+}
+
+scrollbar slider:hover {
+  background-color: #ffffff;
+}
+
+/* ===== Стеклянные меню и поповеры (GTK3 + GTK4) =====
+ * Полупрозрачный тёмный фон, тонкая белая рамка, скругления и мягкая тень.
+ * Работает в DING (меню рабочего стола), Nautilus, диалогах и поповерах. */
+menu,
+.menu,
+popover.menu,
+popover.background,
+popover {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+menu,
+.menu,
+popover.menu > contents,
+popover.background > contents,
+popover > contents,
+dropdown > popover.menu > contents,
+combobox popup > contents {
+  background-color: rgba(14, 14, 14, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  padding: 6px;
+}
+
+menuitem,
+modelbutton {
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 1px 2px;
+  background-color: transparent;
+  color: #f5f5f5;
+}
+
+menuitem:hover,
+modelbutton:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+menuitem:disabled,
+modelbutton:disabled {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+menu separator,
+popover separator {
+  background-color: rgba(255, 255, 255, 0.10);
+  min-height: 1px;
+  margin: 4px 8px;
+}
+
+tooltip {
+  background-color: rgba(14, 14, 14, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #ffffff;
+}
+
+/* ===== Стеклянные окна и диалоги (GTK3 + GTK4) =====
+ * Раньше стекло было только у меню и поповеров, а окна и нативные
+ * диалоги (например, подтверждение удаления в VS Code) оставались
+ * непрозрачными. Ниже — общий тёмный стеклянный слой. */
+window,
+window.background,
+window.background.csd,
+window.csd {
+  background-color: rgba(12, 12, 12, 0.86);
+  background-image: none;
+}
+
+window.maximized,
+window.fullscreen,
+window.maximized.background,
+window.fullscreen.background {
+  background-color: rgba(12, 12, 12, 0.94);
+}
+
+/* Диалоги — чуть прозрачнее, с тонкой рамкой и тенью. */
+dialog.background,
+messagedialog.background,
+window.dialog.background,
+window.messagedialog.background,
+window.background.dialog,
+window.background.messagedialog {
+  background-color: rgba(12, 12, 12, 0.78);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Заголовки окон и диалогов — лёгкая стеклянная полоса. */
+headerbar,
+.titlebar,
+window.background .titlebar,
+window.background.csd .titlebar,
+window.background headerbar,
+window.background.csd headerbar,
+dialog.background .titlebar,
+messagedialog.background .titlebar {
+  background-color: rgba(255, 255, 255, 0.04);
+  background-image: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+/* Контентные области не заливают стекло непрозрачным фоном. */
+window.background .view,
+window.background treeview.view,
+window.background list,
+window.background iconview,
+window.background scrolledwindow,
+window.background viewport,
+window.background stack,
+window.background notebook,
+window.background .sidebar,
+window.background .navigation-sidebar,
+window.background .content-view,
+window.background .dialog-vbox,
+window.background .dialog-action-box,
+window.background .dialog-action-area {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* Кнопки в шапке и диалогах остаются читаемыми, но не глухими. */
+headerbar button,
+dialog button,
+messagedialog button {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+headerbar button:hover,
+dialog button:hover,
+messagedialog button:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+dialog .dialog-action-area button,
+messagedialog .dialog-action-area button {
+  background-color: transparent;
+  border: none;
+  border-radius: 10px;
+}
+
+dialog .dialog-action-area button:hover,
+messagedialog .dialog-action-area button:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+}

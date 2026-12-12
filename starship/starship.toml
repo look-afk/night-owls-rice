@@ -1,0 +1,63 @@
+# Монохромный Starship: только белый/серый, никакого цвета.
+# Подключение — в bash/rice.bash (строка >>> rice monochrome >>> в ~/.bashrc).
+add_newline = true
+format = "$directory$git_branch$git_status$python$cmd_duration$character"
+right_format = "$time"
+
+[directory]
+style = "white"
+truncation_length = 3
+truncate_to_repo = false
+format = "[$path]($style) "
+home_symbol = "~"
+
+[git_branch]
+symbol = " "
+style = "bright-black"
+format = "[$symbol$branch(:$remote_branch)]($style) "
+
+[git_status]
+style = "bright-black"
+format = "[$all_status$ahead_behind]($style) "
+conflicted = "×"
+ahead = "↑"
+behind = "↓"
+diverged = "↕"
+untracked = "?"
+modified = "•"
+staged = "+"
+renamed = "→"
+deleted = "−"
+
+[python]
+symbol = " "
+style = "bright-black"
+format = "[$symbol$version]($style) "
+detect_extensions = ["py"]
+detect_files = ["requirements.txt", "pyproject.toml", "Pipfile"]
+
+[cmd_duration]
+min_time = 2000
+style = "bright-black"
+format = "[$duration ]($style)"
+
+[character]
+success_symbol = "[❯](bold white)"
+error_symbol = "[❯](bright-black)"
+vimcmd_symbol = "[❮](bright-black)"
+
+[time]
+disabled = false
+style = "bright-black"
+format = "[$time]($style) "
+time_format = "%H:%M"
+
+[hostname]
+ssh_only = true
+format = "[$hostname]($style) "
+style = "bright-black"
+
+[username]
+show_always = false
+style = "bright-black"
+format = "[$user]($style)"

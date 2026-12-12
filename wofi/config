@@ -1,0 +1,12 @@
+show=drun
+prompt=поиск
+width=440
+height=360
+lines=8
+location=center
+allow_images=true
+image_size=24
+insensitive=true
+hide_scroll=true
+normal_window=true
+term=kitty

@@ -1,0 +1,134 @@
+{
+  // Монохромный Waybar. Палитра — ../palette.md
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "spacing": 4,
+  "margin-top": 6,
+  "margin-left": 12,
+  "margin-right": 12,
+
+  "modules-left": [
+    "hyprland/workspaces",
+    "wlr/taskbar",
+    "custom/terminal",
+    "custom/firefox",
+    "custom/code",
+    "custom/files"
+  ],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "keyboard-state",
+    "hyprland/language",
+    "pulseaudio",
+    "network",
+    "battery",
+    "tray"
+  ],
+
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 18,
+    "icon-theme": "Adwaita",
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-right": "close",
+    "no-icon": "·"
+  },
+
+  "hyprland/language": {
+    "format": "{short}"
+  },
+
+  "custom/terminal": {
+    "format": "term",
+    "tooltip": false,
+    "on-click": "kitty"
+  },
+  "custom/firefox": {
+    "format": "web",
+    "tooltip": false,
+    "on-click": "firefox"
+  },
+  "custom/code": {
+    "format": "code",
+    "tooltip": false,
+    "on-click": "code"
+  },
+  "custom/files": {
+    "format": "files",
+    "tooltip": false,
+    "on-click": "nautilus"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "active-only": false,
+    "all-outputs": true,
+    "persistent-workspaces": {
+      "*": 5
+    }
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "format-alt": "{:%A, %d %B  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#ffffff'><b>{}</b></span>",
+        "days": "<span color='#a6a6a6'>{}</span>",
+        "weekdays": "<span color='#ffffff'><b>{}</b></span>",
+        "today": "<span color='#000000'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  "keyboard-state": {
+    "numlock": true,
+    "capslock": true,
+    "format": {
+      "numlock": "NUM {icon}",
+      "capslock": "CAPS {icon}"
+    },
+    "format-icons": {
+      "locked": "",
+      "unlocked": ""
+    },
+    "tooltip": false
+  },
+
+  "pulseaudio": {
+    "format": "{volume}%",
+    "format-muted": "mute",
+    "scroll-step": 5,
+    "on-click": "pavucontrol",
+    "tooltip": false
+  },
+
+  "network": {
+    "format-wifi": "{essid} {signalStrength}%",
+    "format-ethernet": "ethernet",
+    "format-disconnected": "offline",
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "nm-connection-editor"
+  },
+
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{capacity}%",
+    "format-charging": "{capacity}% +",
+    "tooltip-format": "{timeTo} · {capacity}%"
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8,
+    "show-passive-items": true
+  }
+}

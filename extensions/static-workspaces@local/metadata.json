@@ -1,0 +1,7 @@
+{
+  "uuid": "static-workspaces@local",
+  "name": "Static Workspaces",
+  "description": "Show fixed wallpapers on workspaces 2 and 3 while leaving workspace 1 dynamic.",
+  "shell-version": ["50"],
+  "version": 2
+}

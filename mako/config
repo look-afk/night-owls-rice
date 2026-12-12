@@ -1,0 +1,24 @@
+# Монохромные уведомления (mako — swaync в репозиториях Ubuntu нет).
+font=JetBrains Mono 11
+width=360
+height=140
+margin=12
+padding=10,12
+border-size=1
+border-radius=10
+progress-color=over #ffffff
+background-color=#000000EE
+text-color=#FFFFFF
+border-color=#FFFFFF
+default-timeout=5000
+ignore-timeout=1
+group-by=app-name
+[urgency=low]
+background-color=#000000E6
+text-color=#A6A6A6
+border-color=#404040
+[urgency=critical]
+background-color=#FFFFFF
+text-color=#000000
+border-color=#FFFFFF
+default-timeout=0

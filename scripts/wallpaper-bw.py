@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Чёрно-белая версия обоев: исходник -> ~/Wallpapers/bw/<name>-bw.jpg
+
+Ставит результат в GNOME (gsettings) и, если запущен Hyprland, в hyprpaper.
+Так твои цветные аниме-обои остаются как есть, а рабочий стол всегда монохромный.
+
+Примеры:
+  wallpaper-bw.py                          # текущий обои из GNOME
+  wallpaper-bw.py ~/Wallpapers/friren.png  # конкретный файл
+  wallpaper-bw.py --random                 # случайный из ~/Wallpapers
+  wallpaper-bw.py --no-apply               # только сконвертировать
+"""
+from __future__ import annotations
+
+import argparse
+import random
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+BW_DIR = Path.home() / "Wallpapers" / "bw"
+CURRENT = BW_DIR / "current.jpg"
+EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def current_gnome_wallpaper() -> Path | None:
+    try:
+        out = subprocess.check_output(
+            ["gsettings", "get", "org.gnome.desktop.background", "picture-uri"],
+            text=True,
+        ).strip()
+    except Exception:
+        return None
+    uri = out.strip("'\"")
+    if uri.startswith("file://"):
+        uri = uri[len("file://"):]
+    p = Path(uri)
+    # Не конвертируем саму bw-копию повторно в бесконечный цикл
+    if p.resolve() == CURRENT.resolve() if CURRENT.exists() else False:
+        return None
+    return p if p.is_file() else None
+
+
+def pick_random() -> Path | None:
+    wall = Path.home() / "Wallpapers"
+    files = [p for p in wall.iterdir() if p.is_file() and p.suffix.lower() in EXTS]
+    # bw/ не рекурсивим: там уже монохром
+    return random.choice(files) if files else None
+
+
+def to_bw(src: Path) -> Path:
+    BW_DIR.mkdir(parents=True, exist_ok=True)
+    # Уже ч/б копия (например, установка запускалась после ротации) — не плодим -bw-bw
+    if BW_DIR in src.resolve().parents:
+        shutil.copy2(src, CURRENT)
+        return src
+    dst = BW_DIR / f"{src.stem}-bw.jpg"
+    if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
+        shutil.copy2(dst, CURRENT)
+        return dst
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(src) as im:
+            im = ImageOps.autocontrast(ImageOps.grayscale(im.convert("RGB")))
+            im.save(dst, quality=90)
+    except ImportError:
+        # Фолбэк без Pillow: ffmpeg, если есть; иначе просто копия
+        if shutil.which("ffmpeg"):
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(src), "-vf", "hue=s=0,eq=contrast=1.05", str(dst)],
+                check=True, capture_output=True,
+            )
+        else:
+            print("Нужен Pillow: pip install --user Pillow — копирую как есть", file=sys.stderr)
+            shutil.copy2(src, dst)
+    shutil.copy2(dst, CURRENT)
+    return dst
+
+
+def apply(dst: Path) -> None:
+    uri = f"file://{dst}"
+    for key in ("picture-uri", "picture-uri-dark"):
+        subprocess.run(
+            ["gsettings", "set", "org.gnome.desktop.background", key, uri],
+            check=False,
+        )
+    # Hyprland: если hyprpaper запущен, подхватит без перезапуска — через hyprctl
+    if shutil.which("hyprctl"):
+        subprocess.run(
+            ["hyprctl", "hyprpaper", "wallpaper", f",{dst}"],
+            capture_output=True, check=False,
+        )
+    print(f"Обои (ч/б): {dst}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Чёрно-белые обои из цветных")
+    ap.add_argument("path", nargs="?", help="файл картинки (по умолчанию — текущие обои GNOME)")
+    ap.add_argument("--random", action="store_true", help="случайные обои из ~/Wallpapers")
+    ap.add_argument("--no-apply", action="store_true", help="только сконвертировать, не ставить")
+    args = ap.parse_args()
+
+    src = None
+    if args.path:
+        src = Path(args.path).expanduser()
+    elif args.random:
+        src = pick_random()
+    else:
+        src = current_gnome_wallpaper()
+
+    if not src or not Path(src).is_file():
+        print("Не нашёл исходные обои. Укажи файл явно: wallpaper-bw.py ~/Wallpapers/xxx.png", file=sys.stderr)
+        return 1
+
+    dst = to_bw(Path(src))
+    if not args.no_apply:
+        apply(dst)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

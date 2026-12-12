@@ -1,0 +1,6 @@
+[Unit]
+Description=Advance smooth wallpaper slideshow (rice, B/W)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/rice-snap-wallpaper
