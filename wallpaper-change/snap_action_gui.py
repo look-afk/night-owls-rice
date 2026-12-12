@@ -541,31 +541,30 @@ class SnapActionApp(Gtk.Application):
         next_btn.add_css_class("opt")
         next_btn.connect("clicked", lambda *_: self._rice_next())
         sp.append(next_btn)
-        # Яркость/прозрачность обоев: калибровка -60..150 (0 — как есть),
-        # применяется движком при отпускании слайдера.
-        bright_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        bright_caption = Gtk.Label(label="Яркость обоев:", xalign=0)
-        bright_caption.add_css_class("opt-title")
-        bright_row.append(bright_caption)
-        adj = Gtk.Adjustment(lower=-60, upper=150, step_increment=5, page_increment=10)
-        self._brightness_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj)
-        self._brightness_scale.set_increments(5, 10)
-        self._brightness_scale.set_hexpand(True)
-        self._brightness_scale.set_value(float(self._rice_state().get("wallpaper_brightness", 0) or 0))
-        self._brightness_value = Gtk.Label(label=f"{int(self._brightness_scale.get_value()):+d}%")
-        self._brightness_value.set_size_request(52, -1)
-        self._brightness_scale.connect(
+        # Сетка тона на обоях (полутоновый растр в артах): слайдер сглаживания
+        # 0..100 (0 — как в оригинале, 100 — сетки нет). Применяется движком.
+        grid_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        grid_caption = Gtk.Label(label="Сетка на обоях:", xalign=0)
+        grid_caption.add_css_class("opt-title")
+        grid_row.append(grid_caption)
+        adj = Gtk.Adjustment(lower=0, upper=100, step_increment=5, page_increment=10)
+        self._grid_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj)
+        self._grid_scale.set_hexpand(True)
+        self._grid_scale.set_value(float(self._rice_state().get("wallpaper_grid_smooth", 0) or 0))
+        self._grid_value = Gtk.Label(label=f"{int(self._grid_scale.get_value())}%")
+        self._grid_value.set_size_request(52, -1)
+        self._grid_scale.connect(
             "value-changed",
-            lambda s: self._brightness_value.set_text(f"{int(s.get_value()):+d}%"))
-        adj.connect("value-changed", lambda *_: self._schedule_brightness_apply())
-        bright_row.append(self._brightness_scale)
-        bright_row.append(self._brightness_value)
-        sp.append(bright_row)
-        bright_hint = Gtk.Label(
-            label="0% — как есть; плюс — светлее, минус — темнее (к видео не применяется)",
+            lambda s: self._grid_value.set_text(f"{int(s.get_value())}%"))
+        adj.connect("value-changed", lambda *_: self._schedule_grid_apply())
+        grid_row.append(self._grid_scale)
+        grid_row.append(self._grid_value)
+        sp.append(grid_row)
+        grid_hint = Gtk.Label(
+            label="0 — как в оригинале; правее — сетка тона сглаживается и пропадает (к видео не применяется)",
             xalign=0, wrap=True)
-        bright_hint.add_css_class("mono")
-        sp.append(bright_hint)
+        grid_hint.add_css_class("mono")
+        sp.append(grid_hint)
         sp.append(Gtk.Separator())
 
         # Tone toggles moved here from the old gear expansion.
@@ -690,8 +689,8 @@ class SnapActionApp(Gtk.Application):
             self._rice_sound_label.set_text(
                 "Звук видео: ВКЛ (выключить)" if state.get("video_muted") is False
                 else "Звук видео: ВЫКЛ (включить)")
-        if getattr(self, "_brightness_scale", None) is not None:
-            self._brightness_scale.set_value(float(state.get("wallpaper_brightness", 0) or 0))
+        if getattr(self, "_grid_scale", None) is not None:
+            self._grid_scale.set_value(float(state.get("wallpaper_grid_smooth", 0) or 0))
         if self._interval_hint is not None:
             self._interval_hint.set_text(
                 f"сейчас: каждые {current_interval()} сек (таймер)")
@@ -714,21 +713,21 @@ class SnapActionApp(Gtk.Application):
     def _rice_next(self) -> None:
         self._run_rice_cli(["next"])
 
-    def _apply_brightness(self) -> None:
-        if getattr(self, "_brightness_scale", None) is None:
+    def _apply_grid(self) -> None:
+        if getattr(self, "_grid_scale", None) is None:
             return
-        value = int(self._brightness_scale.get_value())
-        self._run_rice_cli(["set-brightness", str(value)])
+        value = int(self._grid_scale.get_value())
+        self._run_rice_cli(["set-grid", str(value)])
 
-    def _schedule_brightness_apply(self) -> None:
-        tid = getattr(self, "_brightness_timeout", None)
+    def _schedule_grid_apply(self) -> None:
+        tid = getattr(self, "_grid_timeout", None)
         if tid:
             GLib.source_remove(tid)
-        self._brightness_timeout = GLib.timeout_add(700, self._apply_brightness_once)
+        self._grid_timeout = GLib.timeout_add(700, self._apply_grid_once)
 
-    def _apply_brightness_once(self) -> bool:
-        self._apply_brightness()
-        self._brightness_timeout = None
+    def _apply_grid_once(self) -> bool:
+        self._apply_grid()
+        self._grid_timeout = None
         return GLib.SOURCE_REMOVE
 
     # -- custom interval / threshold -----------------------------------------

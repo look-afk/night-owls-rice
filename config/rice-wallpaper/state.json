@@ -3,5 +3,6 @@
   "video_muted": true,
   "static_file": null,
   "video_file": null,
-  "wallpaper_brightness": 0
+  "wallpaper_brightness": 0,
+  "wallpaper_grid_smooth": 0
 }

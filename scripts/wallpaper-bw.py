@@ -34,6 +34,14 @@ def state_brightness() -> int:
         return 0
 
 
+def state_grid_smooth() -> int:
+    """Сглаживание сетки тона из Super+Z: 0..100 (0 — как в оригинале)."""
+    try:
+        return int(json.loads(STATE_PATH.read_text()).get("wallpaper_grid_smooth", 0))
+    except Exception:
+        return 0
+
+
 def current_gnome_wallpaper() -> Path | None:
     try:
         out = subprocess.check_output(
@@ -59,7 +67,7 @@ def pick_random() -> Path | None:
     return random.choice(files) if files else None
 
 
-def to_bw(src: Path, brightness: int | None = None) -> Path:
+def to_bw(src: Path, brightness: int | None = None, grid_smooth: int | None = None) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
     # Уже ч/б копия (например, установка запускалась после ротации) — не плодим -bw-bw
     if BW_DIR in src.resolve().parents:
@@ -67,7 +75,9 @@ def to_bw(src: Path, brightness: int | None = None) -> Path:
         return src
     bright = state_brightness() if brightness is None else int(brightness)
     bright = max(-60, min(150, bright))
-    suffix = "-bw" if bright == 0 else f"-bw{bright:+d}"
+    smooth = state_grid_smooth() if grid_smooth is None else int(grid_smooth)
+    smooth = max(0, min(100, smooth))
+    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
         shutil.copy2(dst, CURRENT)
@@ -80,6 +90,13 @@ def to_bw(src: Path, brightness: int | None = None) -> Path:
             if bright:
                 factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
                 im = ImageEnhance.Brightness(im).enhance(factor)
+            if smooth:
+                # Сглаживание полутоновой сетки/растра в арте: медиана + лёгкий блюр,
+                # бленд по слайдеру (0 — оригинал, 100 — сетки нет, мягче картинка).
+                from PIL import ImageFilter
+
+                smoothed = im.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(1.5))
+                im = Image.blend(im, smoothed, smooth / 100.0)
             im.save(dst, quality=90)
     except ImportError:
         # Фолбэк без Pillow: ffmpeg, если есть; иначе просто копия
@@ -119,6 +136,8 @@ def main() -> int:
     ap.add_argument("--no-apply", action="store_true", help="только сконвертировать, не ставить")
     ap.add_argument("--brightness", type=int, default=None,
                     help="калибровка яркости -60..150 (по умолчанию — из state.json / Super+Z)")
+    ap.add_argument("--grid-smooth", type=int, default=None,
+                    help="сглаживание сетки тона 0..100 (по умолчанию — из state.json / Super+Z)")
     args = ap.parse_args()
 
     src = None
@@ -133,7 +152,7 @@ def main() -> int:
         print("Не нашёл исходные обои. Укажи файл явно: wallpaper-bw.py ~/Wallpapers/xxx.png", file=sys.stderr)
         return 1
 
-    dst = to_bw(Path(src), brightness=args.brightness)
+    dst = to_bw(Path(src), brightness=args.brightness, grid_smooth=args.grid_smooth)
     if not args.no_apply:
         apply(dst)
     return 0

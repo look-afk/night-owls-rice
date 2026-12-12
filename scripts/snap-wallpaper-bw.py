@@ -41,6 +41,14 @@ def state_brightness() -> int:
         return 0
 
 
+def state_grid_smooth() -> int:
+    """Сглаживание сетки тона из Super+Z: 0..100 (0 — как в оригинале)."""
+    try:
+        return int(json.loads(RICE_STATE.read_text()).get("wallpaper_grid_smooth", 0))
+    except Exception:
+        return 0
+
+
 def is_paused() -> bool:
     try:
         return bool(json.loads(PAUSED.read_text()).get("paused", False))
@@ -80,7 +88,7 @@ def uri_to_path(uri: str) -> Path | None:
 def original_stem(path: Path) -> str:
     """bw/ushio-bw.jpg -> 'ushio' (чтобы найти позицию в цветной очереди)."""
     stem = path.stem
-    return re.sub(r"-bw[+-]?\d*$", "", stem)
+    return re.sub(r"-bw[+-]?\d*(g\d+)?$", "", stem)
 
 
 def find_current_index(wallpapers: list[Path]) -> int:
@@ -101,7 +109,8 @@ def find_current_index(wallpapers: list[Path]) -> int:
 def to_bw(src: Path) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
     bright = max(-60, min(150, state_brightness()))
-    suffix = "-bw" if bright == 0 else f"-bw{bright:+d}"
+    smooth = max(0, min(100, state_grid_smooth()))
+    suffix = "-bw" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     # Кэш: таймер крутит часто, конвертировать по кругу незачем.
     if not (dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime):
@@ -112,6 +121,11 @@ def to_bw(src: Path) -> Path:
             if bright:
                 factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
                 im = ImageEnhance.Brightness(im).enhance(factor)
+            if smooth:
+                from PIL import ImageFilter
+
+                smoothed = im.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(1.5))
+                im = Image.blend(im, smoothed, smooth / 100.0)
             im.save(dst, quality=90)
     shutil.copy2(dst, BW_DIR / "current.jpg")
     return dst
