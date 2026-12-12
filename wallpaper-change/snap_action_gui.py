@@ -547,7 +547,8 @@ class SnapActionApp(Gtk.Application):
         bright_caption = Gtk.Label(label="Яркость обоев:", xalign=0)
         bright_caption.add_css_class("opt-title")
         bright_row.append(bright_caption)
-        self._brightness_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, -60, 150)
+        adj = Gtk.Adjustment(lower=-60, upper=150, step_increment=5, page_increment=10)
+        self._brightness_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj)
         self._brightness_scale.set_increments(5, 10)
         self._brightness_scale.set_hexpand(True)
         self._brightness_scale.set_value(float(self._rice_state().get("wallpaper_brightness", 0) or 0))
@@ -556,7 +557,7 @@ class SnapActionApp(Gtk.Application):
         self._brightness_scale.connect(
             "value-changed",
             lambda s: self._brightness_value.set_text(f"{int(s.get_value()):+d}%"))
-        self._brightness_scale.connect("button-release-event", lambda *_: self._apply_brightness())
+        adj.connect("value-changed", lambda *_: self._schedule_brightness_apply())
         bright_row.append(self._brightness_scale)
         bright_row.append(self._brightness_value)
         sp.append(bright_row)
@@ -718,6 +719,17 @@ class SnapActionApp(Gtk.Application):
             return
         value = int(self._brightness_scale.get_value())
         self._run_rice_cli(["set-brightness", str(value)])
+
+    def _schedule_brightness_apply(self) -> None:
+        tid = getattr(self, "_brightness_timeout", None)
+        if tid:
+            GLib.source_remove(tid)
+        self._brightness_timeout = GLib.timeout_add(700, self._apply_brightness_once)
+
+    def _apply_brightness_once(self) -> bool:
+        self._apply_brightness()
+        self._brightness_timeout = None
+        return GLib.SOURCE_REMOVE
 
     # -- custom interval / threshold -----------------------------------------
     def _apply_interval(self) -> None:
