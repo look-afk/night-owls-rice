@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,15 @@ BW_DIR = WALL_DIR / "bw"
 PAUSED = Path.home() / ".config/wallpaper-change/wallpaper-paused.json"
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 SCHEMA = "org.gnome.desktop.background"
+RICE_STATE = Path.home() / ".config/rice-wallpaper/state.json"
+
+
+def state_brightness() -> int:
+    """Калибровка яркости из Super+Z: -60..150 (0 — как есть)."""
+    try:
+        return int(json.loads(RICE_STATE.read_text()).get("wallpaper_brightness", 0))
+    except Exception:
+        return 0
 
 
 def is_paused() -> bool:
@@ -70,7 +80,7 @@ def uri_to_path(uri: str) -> Path | None:
 def original_stem(path: Path) -> str:
     """bw/ushio-bw.jpg -> 'ushio' (чтобы найти позицию в цветной очереди)."""
     stem = path.stem
-    return stem[:-3] if stem.endswith("-bw") else stem
+    return re.sub(r"-bw[+-]?\d*$", "", stem)
 
 
 def find_current_index(wallpapers: list[Path]) -> int:
@@ -90,13 +100,19 @@ def find_current_index(wallpapers: list[Path]) -> int:
 
 def to_bw(src: Path) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
-    dst = BW_DIR / f"{src.stem}-bw.jpg"
+    bright = max(-60, min(150, state_brightness()))
+    suffix = "-bw" if bright == 0 else f"-bw{bright:+d}"
+    dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     # Кэш: таймер крутит часто, конвертировать по кругу незачем.
     if not (dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime):
-        from PIL import Image, ImageOps
+        from PIL import Image, ImageEnhance, ImageOps
 
         with Image.open(src) as im:
-            ImageOps.autocontrast(ImageOps.grayscale(im.convert("RGB"))).save(dst, quality=90)
+            im = ImageOps.autocontrast(ImageOps.grayscale(im.convert("RGB")))
+            if bright:
+                factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
+                im = ImageEnhance.Brightness(im).enhance(factor)
+            im.save(dst, quality=90)
     shutil.copy2(dst, BW_DIR / "current.jpg")
     return dst
 

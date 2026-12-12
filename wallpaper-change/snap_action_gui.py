@@ -541,6 +541,30 @@ class SnapActionApp(Gtk.Application):
         next_btn.add_css_class("opt")
         next_btn.connect("clicked", lambda *_: self._rice_next())
         sp.append(next_btn)
+        # Яркость/прозрачность обоев: калибровка -60..150 (0 — как есть),
+        # применяется движком при отпускании слайдера.
+        bright_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        bright_caption = Gtk.Label(label="Яркость обоев:", xalign=0)
+        bright_caption.add_css_class("opt-title")
+        bright_row.append(bright_caption)
+        self._brightness_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, -60, 150)
+        self._brightness_scale.set_increments(5, 10)
+        self._brightness_scale.set_hexpand(True)
+        self._brightness_scale.set_value(float(self._rice_state().get("wallpaper_brightness", 0) or 0))
+        self._brightness_value = Gtk.Label(label=f"{int(self._brightness_scale.get_value()):+d}%")
+        self._brightness_value.set_size_request(52, -1)
+        self._brightness_scale.connect(
+            "value-changed",
+            lambda s: self._brightness_value.set_text(f"{int(s.get_value()):+d}%"))
+        self._brightness_scale.connect("button-release-event", lambda *_: self._apply_brightness())
+        bright_row.append(self._brightness_scale)
+        bright_row.append(self._brightness_value)
+        sp.append(bright_row)
+        bright_hint = Gtk.Label(
+            label="0% — как есть; плюс — светлее, минус — темнее (к видео не применяется)",
+            xalign=0, wrap=True)
+        bright_hint.add_css_class("mono")
+        sp.append(bright_hint)
         sp.append(Gtk.Separator())
 
         # Tone toggles moved here from the old gear expansion.
@@ -665,6 +689,8 @@ class SnapActionApp(Gtk.Application):
             self._rice_sound_label.set_text(
                 "Звук видео: ВКЛ (выключить)" if state.get("video_muted") is False
                 else "Звук видео: ВЫКЛ (включить)")
+        if getattr(self, "_brightness_scale", None) is not None:
+            self._brightness_scale.set_value(float(state.get("wallpaper_brightness", 0) or 0))
         if self._interval_hint is not None:
             self._interval_hint.set_text(
                 f"сейчас: каждые {current_interval()} сек (таймер)")
@@ -686,6 +712,12 @@ class SnapActionApp(Gtk.Application):
 
     def _rice_next(self) -> None:
         self._run_rice_cli(["next"])
+
+    def _apply_brightness(self) -> None:
+        if getattr(self, "_brightness_scale", None) is None:
+            return
+        value = int(self._brightness_scale.get_value())
+        self._run_rice_cli(["set-brightness", str(value)])
 
     # -- custom interval / threshold -----------------------------------------
     def _apply_interval(self) -> None:

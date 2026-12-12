@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import shutil
 import subprocess
@@ -22,6 +23,15 @@ from pathlib import Path
 BW_DIR = Path.home() / "Wallpapers" / "bw"
 CURRENT = BW_DIR / "current.jpg"
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+STATE_PATH = Path.home() / ".config/rice-wallpaper/state.json"
+
+
+def state_brightness() -> int:
+    """Калибровка яркости из Super+Z: -60..150 (0 — как есть)."""
+    try:
+        return int(json.loads(STATE_PATH.read_text()).get("wallpaper_brightness", 0))
+    except Exception:
+        return 0
 
 
 def current_gnome_wallpaper() -> Path | None:
@@ -49,27 +59,34 @@ def pick_random() -> Path | None:
     return random.choice(files) if files else None
 
 
-def to_bw(src: Path) -> Path:
+def to_bw(src: Path, brightness: int | None = None) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
     # Уже ч/б копия (например, установка запускалась после ротации) — не плодим -bw-bw
     if BW_DIR in src.resolve().parents:
         shutil.copy2(src, CURRENT)
         return src
-    dst = BW_DIR / f"{src.stem}-bw.jpg"
+    bright = state_brightness() if brightness is None else int(brightness)
+    bright = max(-60, min(150, bright))
+    suffix = "-bw" if bright == 0 else f"-bw{bright:+d}"
+    dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
         shutil.copy2(dst, CURRENT)
         return dst
     try:
-        from PIL import Image, ImageOps
+        from PIL import Image, ImageEnhance, ImageOps
 
         with Image.open(src) as im:
             im = ImageOps.autocontrast(ImageOps.grayscale(im.convert("RGB")))
+            if bright:
+                factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
+                im = ImageEnhance.Brightness(im).enhance(factor)
             im.save(dst, quality=90)
     except ImportError:
         # Фолбэк без Pillow: ffmpeg, если есть; иначе просто копия
         if shutil.which("ffmpeg"):
+            eq = f"hue=s=0,eq=contrast=1.05:brightness={max(-0.6, min(1.0, bright / 100.0)):.2f}"
             subprocess.run(
-                ["ffmpeg", "-y", "-i", str(src), "-vf", "hue=s=0,eq=contrast=1.05", str(dst)],
+                ["ffmpeg", "-y", "-i", str(src), "-vf", eq, str(dst)],
                 check=True, capture_output=True,
             )
         else:
@@ -100,6 +117,8 @@ def main() -> int:
     ap.add_argument("path", nargs="?", help="файл картинки (по умолчанию — текущие обои GNOME)")
     ap.add_argument("--random", action="store_true", help="случайные обои из ~/Wallpapers")
     ap.add_argument("--no-apply", action="store_true", help="только сконвертировать, не ставить")
+    ap.add_argument("--brightness", type=int, default=None,
+                    help="калибровка яркости -60..150 (по умолчанию — из state.json / Super+Z)")
     args = ap.parse_args()
 
     src = None
@@ -114,7 +133,7 @@ def main() -> int:
         print("Не нашёл исходные обои. Укажи файл явно: wallpaper-bw.py ~/Wallpapers/xxx.png", file=sys.stderr)
         return 1
 
-    dst = to_bw(Path(src))
+    dst = to_bw(Path(src), brightness=args.brightness)
     if not args.no_apply:
         apply(dst)
     return 0

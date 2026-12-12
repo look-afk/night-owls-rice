@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -24,9 +25,12 @@ from pathlib import Path
 HOME = Path.home()
 WALL = HOME / "Wallpapers"
 DIR_STATIC = WALL / "3-static"
+DIR_SLIDESHOW = WALL / "1-slideshow"
 DIR_VIDEO = WALL / "2-video"
+BW_DIR = WALL / "bw"
 STATE_PATH = HOME / ".config/rice-wallpaper/state.json"
 SNAP_SCRIPT = HOME / "ricing/scripts/snap-wallpaper-bw.py"
+BW_SCRIPT = HOME / "ricing/scripts/wallpaper-bw.py"
 UUID_HANABI = "hanabi-extension@jeffshee.github.io"
 HANABI_SCHEMA = "io.github.jeffshee.hanabi-extension"
 TIMER = "smooth-wallpaper-slideshow.timer"
@@ -34,7 +38,8 @@ SNAP_SVC = "snap-wallpaper.service"
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 VID_EXTS = {".mp4", ".webm", ".mkv", ".mov", ".gif"}
-DEFAULT = {"mode": "slideshow", "video_muted": True, "static_file": None, "video_file": None}
+DEFAULT = {"mode": "slideshow", "video_muted": True, "static_file": None, "video_file": None,
+           "wallpaper_brightness": 0}
 
 
 # --- состояние ---
@@ -127,6 +132,57 @@ def run_slideshow_once() -> None:
     subprocess.run([sys.executable, str(SNAP_SCRIPT)], capture_output=True, timeout=120)
 
 
+def apply_image_bright(chosen: Path, state: dict) -> None:
+    if int(state.get("wallpaper_brightness", 0) or 0) != 0:
+        subprocess.run([sys.executable, str(BW_SCRIPT), str(chosen)], capture_output=True, timeout=120)
+    else:
+        set_background(chosen)
+
+
+def _current_source() -> Path | None:
+    """Оригинал текущих обоев по gsettings (bw-копия -> исходник по стему)."""
+    try:
+        out = subprocess.check_output(
+            ["gsettings", "get", "org.gnome.desktop.background", "picture-uri"],
+            text=True, timeout=15,
+        ).strip().strip("'\"")
+    except Exception:
+        return None
+    if out.startswith("file://"):
+        out = out[len("file://"):]
+    cur = Path(out)
+    if not cur.is_file():
+        return None
+    stem = re.sub(r"-bw[+-]?\d*$", "", cur.stem)
+    for folder in (DIR_SLIDESHOW, DIR_STATIC, WALL):
+        for f in list_media(folder, IMG_EXTS):
+            if f.stem == stem:
+                return f
+    return cur if BW_DIR not in cur.resolve().parents else None
+
+
+def set_brightness(value: int) -> int:
+    """Калибровка яркости обоев (-60..150, 0 — как есть): state + перерендер текущих."""
+    value = max(-60, min(150, value))
+    state = load_state()
+    state["wallpaper_brightness"] = value
+    save_state(state)
+    if state.get("mode") == "video":
+        print(f"яркость сохранена: {value:+d}% (к видео-режиму не применяется)")
+        return 0
+    src = _current_source()
+    if src is not None:
+        subprocess.run([sys.executable, str(BW_SCRIPT), str(src)], capture_output=True, timeout=120)
+    elif state.get("mode") == "static":
+        chosen = pick_preferred(list_media(DIR_STATIC, IMG_EXTS), state.get("static_file"))
+        if chosen is not None:
+            subprocess.run([sys.executable, str(BW_SCRIPT), str(chosen)], capture_output=True, timeout=120)
+    else:
+        run_slideshow_once()
+    print(f"яркость обоев: {value:+d}%")
+    return 0
+
+
 # --- режимы ---
 def set_mode(mode: str) -> int:
     if mode not in ("static", "video", "slideshow"):
@@ -144,7 +200,7 @@ def set_mode(mode: str) -> int:
             save_state(state)
             return 1
         state["static_file"] = chosen.name
-        set_background(chosen)
+        apply_image_bright(chosen, state)
         print(f"static: {chosen.name}")
 
     elif mode == "video":
@@ -215,7 +271,7 @@ def next_item() -> int:
         if chosen is None:
             return 1
         state["static_file"] = chosen.name
-        set_background(chosen)
+        apply_image_bright(chosen, state)
         print(f"static next: {chosen.name}")
     elif mode == "video":
         chosen = pick_next(list_media(DIR_VIDEO, VID_EXTS), state.get("video_file"))
@@ -237,7 +293,8 @@ def status() -> int:
         ["gnome-extensions", "list", "--enabled"], capture_output=True, text=True
     ).stdout
     print(f"mode={state.get('mode')} static={state.get('static_file')} "
-          f"video={state.get('video_file')} muted={state.get('video_muted')}")
+          f"video={state.get('video_file')} muted={state.get('video_muted')} "
+          f"brightness={int(state.get('wallpaper_brightness', 0) or 0):+d}%")
     print(f"timer={systemctl('is-active', TIMER)} snap={systemctl('is-active', SNAP_SVC)} "
           f"hanabi_enabled={hanabi_on} hanabi_path={subprocess.run(['gsettings','get',HANABI_SCHEMA,'video-path'],capture_output=True,text=True).stdout.strip()}")
     return 0
@@ -259,6 +316,12 @@ def main() -> int:
             return set_sound(True)
         if args[1] == "toggle":
             return set_sound(not load_state().get("video_muted", True))
+    if cmd in ("brightness", "set-brightness") and len(args) == 2:
+        try:
+            return set_brightness(int(args[1]))
+        except ValueError:
+            print("яркость — целое число -60..150", file=sys.stderr)
+            return 2
     if cmd == "next":
         return next_item()
     print(__doc__, file=sys.stderr)
