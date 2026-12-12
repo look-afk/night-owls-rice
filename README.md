@@ -84,7 +84,7 @@ ricing/
 │   ├── static-workspaces@local/ #   ставится и включается install.sh
 │   ├── snap-corner@local/       #   пикер снапа в правый нижний угол (опционально)
 │   └── rice-wallpaper-engine@local/ # альтернативное меню Super+Z (НЕ включается по умолчанию — дубль GUI снапа)
-├── wallpapers/                  # медиа локально (не в git): 1-slideshow/ 2-video/ 3-static/ bw/ (кэш)
+├── wallpapers/                  # коллекция обоев в git (1-slideshow/ 2-video/ 3-static/; bw/ — кэш, не в git)
 ├── music/                       # медиа локально (не в git): библиотека + Night Owls.m3u
 ├── login-theme/                 # Plymouth + GRUB «tone-anime»
 └── config/rice-wallpaper/state.json  # шаблон состояния движка обоев
@@ -96,7 +96,7 @@ ricing/
 
 ## Медиа не в git
 
-Музыка и обои — **твои локальные файлы**, в репозиторий не попадают (`.gitignore`), иначе репо разбухнет и приедет чужой копирайт. На месте только структура папок, плейлист `music/Night Owls.m3u` (относительные пути) и инструкции в `wallpapers/README.md` / `music/README.md`.
+Обои коллекцией лежат в репозитории (`wallpapers/`, ~43 МБ; папка `bw/` — генерируемый кэш, в git не входит). Музыка — **твои локальные файлы** и в репозиторий не попадает (`.gitignore`): 411 МБ OST одним архивом GitHub не переживёт, да и копирайт. На месте только плейлист `music/Night Owls.m3u` (относительные пути) и инструкции в `wallpapers/README.md` / `music/README.md`.
 
 - **Обои:** свои картинки — в `wallpapers/1-slideshow/` (ротация), `3-static/` (статика), видео — в `2-video/`. Ч/б копии генерируются в `bw/` автоматически.
 - **Музыка:** библиотека — в `music/`, Navidrome слушает `~/Music` (тот же симлинк), слушать — Feishin (http://127.0.0.1:4533). После добавления файлов: `systemctl --user restart navidrome`.

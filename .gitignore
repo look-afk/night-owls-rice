@@ -1,15 +1,20 @@
-# --- Медиа: только локально, в git не попадает (у каждого свои файлы) ---
-wallpapers/*
-!wallpapers/README.md
+# --- Музыка: только локально (аудио не в git) ---
 *.mp3
 *.flac
 *.m4a
 *.ogg
 *.opus
 *.wav
+
+# --- Обои: картинки и видео коммитим; bw/ — генерируемый кэш, не коммитим ---
+wallpapers/bw/
+
+# --- Видео вне wallpapers/ не коммитим ---
 *.mp4
 *.webm
 *.mkv
+!wallpapers/**/*.mp4
+!wallpapers/**/*.webm
 
 # --- Служебное ---
 backup/
