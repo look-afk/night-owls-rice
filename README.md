@@ -2,166 +2,166 @@
 
 # Night Owls Rice
 
-**Монохромная среда GNOME на Ubuntu 26.04** — стекло, обои в исходных цветах, видео-фон Hanabi, смена обоев по хлопку, музыка из «Yofukashi no Uta».
+**Monochrome GNOME environment on Ubuntu 26.04** — glass, wallpapers in their original colors, Hanabi video wallpaper, wallpaper change on finger snap, music from "Yofukashi no Uta".
 
 [![GNOME](https://img.shields.io/badge/GNOME-50-111111?style=flat-square&logo=gnome)](https://www.gnome.org/)
 [![Wayland](https://img.shields.io/badge/Wayland-native-111111?style=flat-square)](https://wayland.freedesktop.org/)
 [![License](https://img.shields.io/badge/License-MIT-111111?style=flat-square)](LICENSE)
 [![Shell](https://img.shields.io/badge/Shell-Bash%20%7C%20Python-111111?style=flat-square)](#)
 
-<!-- TODO: screenshot — положите снимок рабочего стола в docs/screenshot.png и раскомментируйте строку ниже -->
+<!-- TODO: screenshot — put a desktop screenshot in docs/screenshot.png and uncomment the line below -->
 <!-- ![Night Owls](docs/screenshot.png) -->
 
 </div>
 
-> Только чёрный, белый и серый. Никаких цветных акцентов: выбранное — белым по чёрному, окна и меню — тёмное стекло, слайдшоу сохраняет исходные цвета.
+> Only black, white, and gray. No colored accents: selection is white on black, windows and menus are dark glass, and the slideshow preserves the original colors.
 
 ---
 
-## Что внутри
+## What's inside
 
-| Блок | Что делает |
+| Component | What it does |
 |---|---|
-| **Стеклянный интерфейс** | Полупрозрачные GTK-окна и диалоги (`gtk/gtk.css`), меню рабочего стола, поповеры GNOME Shell и модальные диалоги (`gnome-shell/clippy-glass.css`). Blur my Shell размывает **неактивные** окна и меню (активное окно остаётся плотным — иначе текст сливается с обоями). |
-| **Плотная верхняя панель** | Убраны «гига-пробелы» Yaru: у индикаторов компактные отступы, Vitals держит свою стоковую геометрию (11 px между датчиками, иконки в GNOME-стиле — `icon-style=1`). |
-| **Обои: 3 режима** | Статика / видео (Hanabi) / цветное слайдшоу каждые 15 сек + смена по хлопку. Переключение — `Super+Z` (snap GUI) или CLI `rice-wallpaper-engine`. Там же — слайдер прозрачности сетки тона на обоях (0 — сетки нет, 100 — как в оригинале). |
-| **Snap по хлопку** | Демон `wallpaper-change/` слушает хлопок/снап и меняет обои; настройки — окно «Щелчок» по `Super+Z`, раздел «Обои (Ricing)`. |
-| **Буфер обмена** | Clippy вместо CopyQ: история, поиск, `Super+V`, приватный режим `Super+Shift+P`. |
-| **Музыка** | Navidrome + Feishin, плейлист **Night Owls**: OST «Yofukashi no Uta» (Yoshiaki Dewa, 49 треков) + Creepy Nuts. |
-| **Экран не гаснет** | Caffeine в топбаре. |
-| **Hyprland (опционально)** | Полные конфиги монохромного Hyprland лежат рядом; основная сессия — GNOME. |
+| **Glass interface** | Semi-transparent GTK windows and dialogs (`gtk/gtk.css`), the desktop menu, GNOME Shell popovers, and modal dialogs (`gnome-shell/clippy-glass.css`). Blur my Shell blurs **inactive** windows and menus (the active window stays solid — otherwise text blends into the wallpaper). |
+| **Compact top panel** | Yaru's "giga-gaps" removed: indicators have tighter spacing, Vitals keeps its stock geometry (11 px between sensors, GNOME-style icons — `icon-style=1`). |
+| **Wallpapers: 3 modes** | Static / video (Hanabi) / color slideshow every 15 sec + change on finger snap. Switch via `Super+Z` (snap GUI) or the `rice-wallpaper-engine` CLI. Also there — a transparency slider for the wallpaper's tone grid (0 — no grid, 100 — as in the original); median smoothing applies to the background only, outlines stay sharp (no wallpaper blur). |
+| **Snap on finger snap** | The `wallpaper-change/` daemon listens for claps/snaps and changes the wallpaper; settings — the "Snap" window on `Super+Z`, "Wallpapers (Ricing)" section. |
+| **Clipboard** | Clippy instead of CopyQ: history, search, `Super+V`, private mode `Super+Shift+P`. |
+| **Music** | Navidrome + Feishin, **Night Owls** playlist: "Yofukashi no Uta" OST (Yoshiaki Dewa, 49 tracks) + Creepy Nuts. |
+| **Screen stays on** | Caffeine in the top bar. |
+| **Hyprland (optional)** | Full configs for a monochrome Hyprland are included alongside; the main session is GNOME. |
 
 ---
 
-## Быстрый старт
+## Quick start
 
-> Репозиторий рассчитан на клон в `~/ricing` — симлинки и скрипты ссылаются на эту папку.
+> The repository is designed to be cloned to `~/.projects/ricing` — symlinks and scripts reference this folder.
 
 ```bash
-git clone https://github.com/look-afk/night-owls-rice.git ~/ricing
-cd ~/ricing
-./install.sh            # пакеты (sudo) + конфиги + GNOME + расширения + обои
-./install.sh --skip-apt # без sudo: только конфиги и GNOME (пакеты и EGO-расширения пропустить)
+git clone https://github.com/look-afk/night-owls-rice.git ~/.projects/ricing
+cd ~/.projects/ricing
+./install.sh            # packages (sudo) + configs + GNOME + extensions + wallpapers
+./install.sh --skip-apt # without sudo: configs and GNOME only (skip packages and EGO extensions)
 ```
 
-`install.sh` ничего не затирает молча: заменяемые конфиги сначала копируются
-в `backup/<дата-время>/`, откат — `./uninstall.sh`.
+`install.sh` never silently overwrites anything: replaced configs are first copied
+to `backup/<date-time>/`; roll back with `./uninstall.sh`.
 
-После установки **выйди из аккаунта и зайди снова**: новые локальные расширения
-GNOME на Wayland подхватывает только при входе. Дальше:
+After installing, **log out and log back in**: GNOME picks up new local extensions
+on Wayland only at login. Then:
 
-1. `Super+Z` → ⚙ → «Обои (Ricing)» — выбрать режим обоев (по умолчанию статика, видео без звука).
-2. Положи свои картинки в `wallpapers/1-slideshow/`, видео — в `wallpapers/2-video/`, музыку — в `music/` (файлы не в git, см. ниже).
-3. Слайдшоу по таймеру включается отдельно: `systemctl --user enable --now smooth-wallpaper-slideshow.timer` (по умолчанию выключено — безопасный старт).
+1. `Super+Z` → ⚙ → "Wallpapers (Ricing)" — choose a wallpaper mode (static by default, video muted).
+2. Put your own images in `wallpapers/1-slideshow/`, videos in `wallpapers/2-video/`, and music in `music/` (files are not in git, see below).
+3. The timed slideshow is enabled separately: `systemctl --user enable --now smooth-wallpaper-slideshow.timer` (disabled by default — safe start).
 
-### ⚠️ Про звук Hanabi
+### ⚠️ About Hanabi sound
 
-Видео-фон по умолчанию **без звука** (`video_muted: true`). Однажды включение звука Hanabi уронило сессию с выходом из аккаунта — перед тумблером звука в `Super+Z` сохрани работу.
+The video wallpaper is **muted** by default (`video_muted: true`). Enabling Hanabi sound once crashed the session and logged me out — save your work before flipping the sound toggle in `Super+Z`.
 
 ---
 
-## Структура
+## Structure
 
 ```
 ricing/
 ├── install.sh / uninstall.sh / apply-gnome.sh
-├── gtk/gtk.css                  # белый акцент + стеклянные окна/диалоги/меню GTK3/4
-├── gnome-shell/clippy-glass.css # стекло Shell-поповеров и модальных диалогов + панель (применяется в Clippy)
-├── hypr/ waybar/ wofi/ mako/    # Hyprland-окружение (опционально)
+├── gtk/gtk.css                  # white accent + glass windows/dialogs/menus for GTK3/4
+├── gnome-shell/clippy-glass.css # glass for Shell popovers and modal dialogs + top panel (applied in Clippy)
+├── hypr/ waybar/ wofi/ mako/    # Hyprland environment (optional)
 ├── kitty/ alacritty/ fastfetch/ btop/ starship/ bash/
 ├── scripts/
-│   ├── wallpaper-engine.py      # 3 режима обоев (CLI: rice-wallpaper-engine)
-│   ├── wallpaper-bw.py          # обработка картинки с сохранением цвета
-│   ├── snap-wallpaper-bw.py     # следующая картинка очереди (таймер/снап)
+│   ├── wallpaper-engine.py      # 3 wallpaper modes (CLI: rice-wallpaper-engine)
+│   ├── wallpaper-bw.py          # process an image while preserving color
+│   ├── snap-wallpaper-bw.py     # next queued image (timer/snap)
 │   ├── smooth-wallpaper-slideshow
-│   ├── make-video-wallpaper.py  # видео-луп из картинки (зум, --bw)
+│   ├── make-video-wallpaper.py  # video loop from an image (zoom, --bw)
 │   ├── screenshot.sh            # grim+slurp → ~/Pictures/Screenshots
-│   ├── apply-clippy-glass.sh    # вернуть стекло + патч Clippy после его обновления
-│   └── set-gdm-wallpaper.sh     # обои экрана входа GDM
+│   ├── apply-clippy-glass.sh    # restore glass + Clippy patch after an update
+│   └── set-gdm-wallpaper.sh     # GDM login-screen wallpaper
 ├── systemd/                     # smooth-wallpaper-slideshow.{service,timer}, snap-wallpaper.service
-├── wallpaper-change/            # демон снапа: snap_wallpaper.py, GUI «Щелчок» (Super+Z), tone_sync, пауза
-├── extensions/                  # локальные GNOME-расширения (исходники)
-│   ├── static-workspaces@local/ #   ставится и включается install.sh
-│   ├── snap-corner@local/       #   пикер снапа в правый нижний угол (опционально)
-│   └── rice-wallpaper-engine@local/ # альтернативное меню Super+Z (НЕ включается по умолчанию — дубль GUI снапа)
-├── wallpapers/                  # коллекция обоев в git (1-slideshow/ 2-video/ 3-static/; bw/ — кэш, не в git)
-├── music/                       # медиа локально (не в git): библиотека + Night Owls.m3u
-├── login-theme/                 # Plymouth + GRUB «tone-anime»
-└── config/rice-wallpaper/state.json  # шаблон состояния движка обоев
+├── wallpaper-change/            # snap daemon: snap_wallpaper.py, "Snap" GUI (Super+Z), tone_sync, pause
+├── extensions/                  # local GNOME extensions (sources)
+│   ├── static-workspaces@local/ #   installed and enabled by install.sh
+│   ├── snap-corner@local/       #   snap picker in the bottom-right corner (optional)
+│   └── rice-wallpaper-engine@local/ # alternative Super+Z menu (NOT enabled by default — duplicates the snap GUI)
+├── wallpapers/                  # wallpaper collection in git (1-slideshow/ 2-video/ 3-static/; bw/ — cache, not in git)
+├── music/                       # media locally (not in git): library + Night Owls.m3u
+├── login-theme/                 # Plymouth + GRUB "tone-anime"
+└── config/rice-wallpaper/state.json  # wallpaper engine state template
 ```
 
-`~/Wallpapers`, `~/Music`, `~/wallpaper-change` и `~/login-theme` — симлинки на папки выше: живые пути скриптов и сервисов не меняются.
+`~/.projects/Wallpapers`, `~/.projects/wallpaper-change`, and `~/.projects/login-theme` are symlinks to the folders above: the live paths used by scripts and services do not change. `~/Music` is a regular folder with a copy of the media library (Navidrome reads it directly).
 
 ---
 
-## Медиа не в git
+## Media not in git
 
-Обои коллекцией лежат в репозитории (`wallpapers/`, ~43 МБ; папка `bw/` — генерируемый кэш, в git не входит). Музыка — **твои локальные файлы** и в репозиторий не попадает (`.gitignore`): 411 МБ OST одним архивом GitHub не переживёт, да и копирайт. На месте только плейлист `music/Night Owls.m3u` (относительные пути) и инструкции в `wallpapers/README.md` / `music/README.md`.
+The wallpaper collection lives in the repository (`wallpapers/`, ~43 MB; the `bw/` folder is a generated cache and is not in git). Music is **your local files** and is not committed (`.gitignore`): a 411 MB OST would not survive a single GitHub archive, not to mention copyright. Only the `music/Night Owls.m3u` playlist (relative paths) and instructions in `wallpapers/README.md` / `music/README.md` are included.
 
-- **Обои:** свои картинки — в `wallpapers/1-slideshow/` (ротация), `3-static/` (статика), видео — в `2-video/`. Ч/б копии генерируются в `bw/` автоматически.
-- **Музыка:** библиотека — в `music/`, Navidrome слушает `~/Music` (тот же симлинк), слушать — Feishin (http://127.0.0.1:4533). После добавления файлов: `systemctl --user restart navidrome`.
+- **Wallpapers:** your images go in `wallpapers/1-slideshow/` (rotation) and `3-static/` (static), videos in `2-video/`. B&W copies are generated in `bw/` automatically.
+- **Music:** the library goes in `~/Music` (a regular folder, a copy of `music/`), Navidrome reads `~/Music`, and you listen via Feishin (http://127.0.0.1:4533). After adding files: `systemctl --user restart navidrome`.
 
-## Расширения GNOME
+## GNOME extensions
 
-Ставятся `install.sh` с EGO (best effort, без сети — с предупреждением) либо вручную с [extensions.gnome.org](https://extensions.gnome.org):
+Installed by `install.sh` via EGO (best effort; without network — with a warning), or manually from [extensions.gnome.org](https://extensions.gnome.org):
 
-| Что | UUID | Зачем |
+| Extension | UUID | Purpose |
 |---|---|---|
-| Blur my Shell | `blur-my-shell@aunetx` | блюр поповеров и неактивных окон |
-| Vitals | `Vitals@CoreCoding.com` | датчики в панели (иконки: GNOME-стиль) |
-| Clippy | `clipboard-history@alexsaveau.dev` | история буфера; сюда же инжектится `clippy-glass.css` |
-| Caffeine | `caffeine@patapon.info` | не даёт экрану гаснуть |
-| Hanabi | `hanabi-extension@jeffshee.github.io` | видео-обои (звук по умолчанию выключен) |
-| DING / Tiling Assistant / Ubuntu Dock | системные (Ubuntu) | иконки рабочего стола, тайлинг, док |
+| Blur my Shell | `blur-my-shell@aunetx` | blur of popovers and inactive windows |
+| Vitals | `Vitals@CoreCoding.com` | sensors in the panel (icons: GNOME style) |
+| Clippy | `clipboard-history@alexsaveau.dev` | clipboard history; `clippy-glass.css` is injected here too |
+| Caffeine | `caffeine@patapon.info` | keeps the screen from turning off |
+| Hanabi | `hanabi-extension@jeffshee.github.io` | video wallpaper (sound off by default) |
+| DING / Tiling Assistant / Ubuntu Dock | system (Ubuntu) | desktop icons, tiling, dock |
 
-Локальные (`extensions/`) кладёт `install.sh` сам:
-**static-workspaces** включается, **snap-corner** и **rice-wallpaper-engine** остаются выключенными (второй конфликтует клавишей `Super+Z` с GUI снапа — это осознанный дубль на выбор).
+Local ones (`extensions/`) are installed by `install.sh` itself:
+**static-workspaces** is enabled; **snap-corner** and **rice-wallpaper-engine** remain disabled (the latter conflicts with the snap GUI over `Super+Z` — a deliberate duplicate left as a choice).
 
-После обновления Clippy вернуть стекло и патч идемпотентности:
+After a Clippy update, restore the glass and the idempotency patch:
 
 ```bash
-~/ricing/scripts/apply-clippy-glass.sh
+~/.projects/ricing/scripts/apply-clippy-glass.sh
 ```
 
-## Горячие клавиши
+## Keyboard shortcuts
 
 **GNOME**
 
-| Клавиши | Что |
+| Keys | Action |
 |---|---|
-| `Super+Z` | «Щелчок»: настройки снапа + режимы обоев (Статик/Видео/Слайдшоу+снап, звук видео, «следующие обои») |
-| `Super+V` | История буфера (Clippy) |
-| `Super+Shift+P` | Приватный режим Clippy |
+| `Super+Z` | "Snap": snap settings + wallpaper modes (Static/Video/Slideshow+snap, video sound, "next wallpaper") |
+| `Super+V` | Clipboard history (Clippy) |
+| `Super+Shift+P` | Clippy private mode |
 
-**Hyprland** (если используешь вторую сессию): `Super+Q` Kitty · `Super+D` wofi · `Super+L` лок · `Super+1..0` воркспейсы · `Super+Shift+S` скриншот · `Super+Shift+W` случайные ч/б обои · `Super+Shift+M/Q` выход. Полный список — в `hypr/hyprland.conf`.
+**Hyprland** (if you use the second session): `Super+Q` Kitty · `Super+D` wofi · `Super+L` lock · `Super+1..0` workspaces · `Super+Shift+S` screenshot · `Super+Shift+W` random B&W wallpaper · `Super+Shift+M/Q` exit. Full list in `hypr/hyprland.conf`.
 
-CLI обоев в любом случае:
+The wallpaper CLI works regardless:
 
 ```bash
 rice-wallpaper-engine status
 rice-wallpaper-engine set-mode static|video|slideshow
-rice-wallpaper-engine set-grid 0..100   # сглаживание сетки тона: 100 — сетки нет (слайдер в Super+Z показывает прозрачность: 0 — нет, 100 — оригинал)
-rice-wallpaper-engine sound on|off|toggle   # осторожно со звуком Hanabi
+rice-wallpaper-engine set-grid 0..100   # tone-grid smoothing: 100 — no grid (the slider in Super+Z shows transparency: 0 — none, 100 — original)
+rice-wallpaper-engine sound on|off|toggle   # careful with Hanabi sound
 rice-wallpaper-engine next
 ```
 
-## Если что-то пошло не так
+## Troubleshooting
 
-- **Clippy (или другое расширение) в ERROR после перезагрузки расширений** — перезайди в аккаунт. Не «чинить» дёрганьем `disable-extension-version-validation`: перезагрузка всех расширений живьём гоняет гонки disable/enable и может временно уронить соседей (проверено на практике). Патч в `apply-clippy-glass.sh` делает `enable()` Clippy идемпотентным, но подхватывается он только при входе.
-- **После падения шелла пропали ВСЕ расширения** —
-  `gsettings set org.gnome.shell disable-user-extensions false` (маркер `/run/user/1000/gnome-shell-disable-extensions` после краша).
-- **Новое расширение не видно без перезахода** — норма для Wayland у локально распакованных; с EGO ставь через D-Bus `InstallRemoteExtension <uuid>` — применится сразу.
-- **Стекло пропало после обновления Clippy** — `./scripts/apply-clippy-glass.sh`.
-- **Видеообои со звуком** — см. предупреждение выше; перед включением сохрани работу.
+- **Clippy (or another extension) in ERROR after reloading extensions** — log back in. Don't "fix" it by toggling `disable-extension-version-validation`: reloading all extensions live races disable/enable and can temporarily take down neighbors (tested in practice). The patch in `apply-clippy-glass.sh` makes Clippy's `enable()` idempotent, but it only takes effect at login.
+- **ALL extensions gone after a shell crash** —
+  `gsettings set org.gnome.shell disable-user-extensions false` (the `/run/user/1000/gnome-shell-disable-extensions` marker is left after a crash).
+- **New extension not visible without logging out** — normal on Wayland for locally unpacked extensions; with EGO, install via D-Bus `InstallRemoteExtension <uuid>` — it applies immediately.
+- **Glass gone after a Clippy update** — `./scripts/apply-clippy-glass.sh`.
+- **Video wallpaper with sound** — see the warning above; save your work before enabling it.
 
-## Откат
+## Rollback
 
 ```bash
-./uninstall.sh   # последний бэкап из backup/<дата-время>/ + стоковый Yaru в GNOME
+./uninstall.sh   # latest backup from backup/<date-time>/ + stock Yaru in GNOME
 ```
 
-Пакеты не удаляются (безопасно) — при желании: `sudo apt remove hyprland`.
+Packages are not removed (safe) — if you want: `sudo apt remove hyprland`.
 
-## Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE). Свои медиа (музыка/обои) в репозиторий не входят.
+MIT — see [LICENSE](LICENSE). Your own media (music/wallpapers) is not included in the repository.

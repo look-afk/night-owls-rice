@@ -1,4 +1,4 @@
-# Монохромная тема btop — градиент чёрный->белый, без единого цвета
+# Monochrome btop theme — a black->white gradient, not a single color
 theme[main_bg]="#000000"
 theme[main_fg]="#ffffff"
 theme[title]="#ffffff"

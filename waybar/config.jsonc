@@ -1,5 +1,5 @@
 {
-  // Монохромный Waybar. Палитра — ../palette.md
+  // Monochrome Waybar. Palette — ../palette.md
   "layer": "top",
   "position": "top",
   "height": 36,

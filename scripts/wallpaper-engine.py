@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Rice Wallpaper Engine — один переключатель трёх режимов обоев для GNOME.
+"""Rice Wallpaper Engine — one switch for the three GNOME wallpaper modes.
 
-Режимы (папки в ~/Wallpapers):
-  static    — одна картинка из 3-static/ (обычные обои, без слайдшоу)
-  video     — видео из 2-video/ через расширение Hanabi (звук вкл/выкл тут же)
-  slideshow — чёрно-белое слайдшоу из 1-slideshow/ по таймеру (интервал в *.timer) + снап по хлопку
+Modes (folders in ~/.projects/Wallpapers):
+  static    — a single picture from 3-static/ (plain wallpaper, no slideshow)
+  video     — video from 2-video/ via the Hanabi extension (sound on/off right there)
+  slideshow — black-and-white slideshow from 1-slideshow/ on a timer (interval in *.timer) + snap on clap
 
-Управление: меню по Super+Z (расширение rice-wallpaper-engine@local)
-или из терминала:
+Control: the Super+Z menu (rice-wallpaper-engine@local extension)
+or from the terminal:
   wallpaper-engine.py status
   wallpaper-engine.py set-mode static|video|slideshow
   wallpaper-engine.py sound on|off|toggle
-  wallpaper-engine.py next        # следующие обои в текущем режиме
-Состояние: ~/.config/rice-wallpaper/state.json
+  wallpaper-engine.py next        # next wallpaper in the current mode
+State: ~/.config/rice-wallpaper/state.json
 """
 from __future__ import annotations
 
@@ -23,14 +23,14 @@ import sys
 from pathlib import Path
 
 HOME = Path.home()
-WALL = HOME / "Wallpapers"
+WALL = HOME / ".projects" / "Wallpapers"
 DIR_STATIC = WALL / "3-static"
 DIR_SLIDESHOW = WALL / "1-slideshow"
 DIR_VIDEO = WALL / "2-video"
 BW_DIR = WALL / "bw"
 STATE_PATH = HOME / ".config/rice-wallpaper/state.json"
-SNAP_SCRIPT = HOME / "ricing/scripts/snap-wallpaper-bw.py"
-BW_SCRIPT = HOME / "ricing/scripts/wallpaper-bw.py"
+SNAP_SCRIPT = HOME / ".projects/ricing/scripts/snap-wallpaper-bw.py"
+BW_SCRIPT = HOME / ".projects/ricing/scripts/wallpaper-bw.py"
 UUID_HANABI = "hanabi-extension@jeffshee.github.io"
 HANABI_SCHEMA = "io.github.jeffshee.hanabi-extension"
 TIMER = "smooth-wallpaper-slideshow.timer"
@@ -42,7 +42,7 @@ DEFAULT = {"mode": "slideshow", "video_muted": True, "static_file": None, "video
            "wallpaper_brightness": 35, "wallpaper_grid_smooth": 0}
 
 
-# --- состояние ---
+# --- state ---
 def load_state() -> dict:
     try:
         return {**DEFAULT, **json.loads(STATE_PATH.read_text())}
@@ -55,7 +55,7 @@ def save_state(state: dict) -> None:
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2))
 
 
-# --- внешние команды (ошибки глотаем: Hanabi может быть ещё не загружен шеллом) ---
+# --- external commands (errors are swallowed: Hanabi may not be loaded by the shell yet) ---
 def run(args: list[str]) -> None:
     subprocess.run(args, capture_output=True, text=True, timeout=30)
 
@@ -74,8 +74,8 @@ def hanabi(enabled: bool) -> None:
 
 
 def stop_slideshow_units() -> None:
-    # stop + disable: иначе юниты сами стартуют при каждом входе (WantedBy)
-    # и слайдшоу воюет с режимами static/video после перезагрузки.
+    # stop + disable: otherwise the units start themselves on every login (WantedBy)
+    # and the slideshow fights the static/video modes after a reboot.
     systemctl("stop", TIMER)
     systemctl("stop", SNAP_SVC)
     systemctl("disable", TIMER)
@@ -89,7 +89,7 @@ def start_slideshow_units() -> None:
     systemctl("start", SNAP_SVC)
 
 
-# --- файлы ---
+# --- files ---
 def list_media(folder: Path, exts: set[str]) -> list[Path]:
     if not folder.is_dir():
         return []
@@ -102,7 +102,7 @@ def list_media(folder: Path, exts: set[str]) -> list[Path]:
 def pick_preferred(files: list[Path], saved_name: str | None) -> Path | None:
     if not files:
         return None
-    for f in files:  # current.* — явный выбор пользователя «вот эта одна»
+    for f in files:  # current.* — explicit user choice "this exact one"
         if f.stem == "current":
             return f
     if saved_name:
@@ -140,7 +140,7 @@ def apply_image_bright(chosen: Path, state: dict) -> None:
 
 
 def _current_source() -> Path | None:
-    """Оригинал текущих обоев по gsettings (кэш-копия -> исходник по стему)."""
+    """Original of the current wallpaper via gsettings (cache copy -> source by stem)."""
     try:
         out = subprocess.check_output(
             ["gsettings", "get", "org.gnome.desktop.background", "picture-uri"],
@@ -153,7 +153,7 @@ def _current_source() -> Path | None:
     cur = Path(out)
     if not cur.is_file():
         return None
-    stem = re.sub(r"-(?:bw|color)[+-]?\d*(g\d+)?$", "", cur.stem)
+    stem = re.sub(r"-(?:bw|color)[+-]?\d*(?:g\d+(?:nb\d*)?)?$", "", cur.stem)
     for folder in (DIR_SLIDESHOW, DIR_STATIC, WALL):
         for f in list_media(folder, IMG_EXTS):
             if f.stem == stem:
@@ -162,13 +162,13 @@ def _current_source() -> Path | None:
 
 
 def set_brightness(value: int) -> int:
-    """Яркость обоев (0..150, только осветление; 0 — как есть): state + перерендер текущих."""
+    """Wallpaper brightness (0..150, brighten only; 0 — as-is): state + re-render current."""
     value = max(0, min(150, value))
     state = load_state()
     state["wallpaper_brightness"] = value
     save_state(state)
     if state.get("mode") == "video":
-        print(f"яркость сохранена: {value:+d}% (к видео-режиму не применяется)")
+        print(f"brightness saved: {value:+d}% (does not apply to video mode)")
         return 0
     src = _current_source()
     if src is not None:
@@ -179,18 +179,18 @@ def set_brightness(value: int) -> int:
             subprocess.run([sys.executable, str(BW_SCRIPT), str(chosen)], capture_output=True, timeout=120)
     else:
         run_slideshow_once()
-    print(f"яркость обоев: {value:+d}%")
+    print(f"wallpaper brightness: {value:+d}%")
     return 0
 
 
 def set_grid(value: int) -> int:
-    """Сглаживание сетки тона на обоях (0..100): state + перерендер текущих."""
+    """Tone-grid smoothing on the wallpaper (0..100): state + re-render current."""
     value = max(0, min(100, value))
     state = load_state()
     state["wallpaper_grid_smooth"] = value
     save_state(state)
     if state.get("mode") == "video":
-        print(f"сетка сохранена: {value}% (к видео-режиму не применяется)")
+        print(f"grid saved: {value}% (does not apply to video mode)")
         return 0
     src = _current_source()
     if src is not None:
@@ -201,14 +201,14 @@ def set_grid(value: int) -> int:
             subprocess.run([sys.executable, str(BW_SCRIPT), str(chosen)], capture_output=True, timeout=120)
     else:
         run_slideshow_once()
-    print(f"сетка на обоях (сглаживание): {value}%")
+    print(f"wallpaper grid (smoothing): {value}%")
     return 0
 
 
-# --- режимы ---
+# --- modes ---
 def set_mode(mode: str) -> int:
     if mode not in ("static", "video", "slideshow"):
-        print(f"неизвестный режим: {mode}", file=sys.stderr)
+        print(f"unknown mode: {mode}", file=sys.stderr)
         return 2
     state = load_state()
     state["mode"] = mode
@@ -218,7 +218,7 @@ def set_mode(mode: str) -> int:
         hanabi(False)
         chosen = pick_preferred(list_media(DIR_STATIC, IMG_EXTS), state.get("static_file"))
         if chosen is None:
-            print(f"нет картинок в {DIR_STATIC}", file=sys.stderr)
+            print(f"no pictures in {DIR_STATIC}", file=sys.stderr)
             save_state(state)
             return 1
         state["static_file"] = chosen.name
@@ -229,27 +229,27 @@ def set_mode(mode: str) -> int:
         stop_slideshow_units()
         chosen = pick_preferred(list_media(DIR_VIDEO, VID_EXTS), state.get("video_file"))
         if chosen is None:
-            print(f"нет видео в {DIR_VIDEO}", file=sys.stderr)
+            print(f"no video in {DIR_VIDEO}", file=sys.stderr)
             save_state(state)
             return 1
         state["video_file"] = chosen.name
         gset(HANABI_SCHEMA, "video-path", f"'{chosen.resolve()}'")
         gset(HANABI_SCHEMA, "mute", "true" if state.get("video_muted", True) else "false")
         hanabi(True)
-        print(f"video: {chosen.name} (звук {'выкл' if state.get('video_muted', True) else 'вкл'})")
+        print(f"video: {chosen.name} (sound {'muted' if state.get('video_muted', True) else 'on'})")
 
     else:  # slideshow
         hanabi(False)
         start_slideshow_units()
         run_slideshow_once()
-        print("slideshow: таймер + снап")
+        print("slideshow: timer + snap")
 
     save_state(state)
     return 0
 
 
 def set_video(arg: str) -> int:
-    """Выбрать конкретный файл в 2-video/ (или скопировать туда извне) и включить видео-режим."""
+    """Pick a specific file in 2-video/ (or copy one from elsewhere) and enable video mode."""
     import shutil as _shutil
 
     state = load_state()
@@ -263,7 +263,7 @@ def set_video(arg: str) -> int:
     else:
         matches = [f for f in list_media(DIR_VIDEO, VID_EXTS) if f.name == p.name]
         if not matches:
-            print(f"нет такого видео: {arg} (есть: {[f.name for f in list_media(DIR_VIDEO, VID_EXTS)]})", file=sys.stderr)
+            print(f"no such video: {arg} (available: {[f.name for f in list_media(DIR_VIDEO, VID_EXTS)]})", file=sys.stderr)
             return 1
         p = matches[0]
     state["video_file"] = p.name
@@ -281,7 +281,7 @@ def set_sound(muted: bool) -> int:
     state["video_muted"] = muted
     gset(HANABI_SCHEMA, "mute", "true" if muted else "false")
     save_state(state)
-    print("звук выкл" if muted else "звук вкл")
+    print("sound muted" if muted else "sound on")
     return 0
 
 
@@ -343,13 +343,13 @@ def main() -> int:
         try:
             return set_grid(int(args[1]))
         except ValueError:
-            print("сетка — целое число 0..100", file=sys.stderr)
+            print("grid — integer 0..100", file=sys.stderr)
             return 2
     if cmd in ("brightness", "set-brightness") and len(args) == 2:
         try:
             return set_brightness(int(args[1]))
         except ValueError:
-            print("яркость — целое число 0..150", file=sys.stderr)
+            print("brightness — integer 0..150", file=sys.stderr)
             return 2
     if cmd == "next":
         return next_item()

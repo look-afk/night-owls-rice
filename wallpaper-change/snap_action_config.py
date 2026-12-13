@@ -157,11 +157,11 @@ def resolve(action: SnapAction, env_command: str = "") -> str:
 
 def describe(action: SnapAction) -> str:
     if action.mode == "none":
-        return "ничего не делать"
+        return "do nothing"
     if action.mode == "broadcast_shutdown":
-        return "выключить все компьютеры (/broadcast shutdown 0 → @pcrc1224_bot)"
+        return "power off all computers (/broadcast shutdown 0 → @pcrc1224_bot)"
     if action.mode == "shutdown_self":
-        return "выключить этот компьютер"
+        return "power off this computer"
     if action.mode == "setup":
-        return "сетап: VS Code + Firefox (LMS, Excalidraw) + Feishin"
-    return "менять обои"
+        return "setup: VS Code + Firefox (LMS, Excalidraw) + Feishin"
+    return "change wallpaper"

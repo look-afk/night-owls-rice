@@ -1,4 +1,4 @@
-# --- Музыка: только локально (аудио не в git) ---
+# --- Music: local only (audio is not in git) ---
 *.mp3
 *.flac
 *.m4a
@@ -6,17 +6,17 @@
 *.opus
 *.wav
 
-# --- Обои: картинки и видео коммитим; bw/ — генерируемый кэш, не коммитим ---
+# --- Wallpapers: images and videos are committed; bw/ is a generated cache and is not committed ---
 wallpapers/bw/
 
-# --- Видео вне wallpapers/ не коммитим ---
+# --- Videos outside wallpapers/ are not committed ---
 *.mp4
 *.webm
 *.mkv
 !wallpapers/**/*.mp4
 !wallpapers/**/*.webm
 
-# --- Служебное ---
+# --- Miscellaneous ---
 backup/
 vendor/
 __pycache__/

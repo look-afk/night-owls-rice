@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Смена обоев из очереди ~/Wallpapers с сохранением исходных цветов.
+"""Change wallpaper from the queue in ~/.projects/Wallpapers while preserving original colors.
 
-Заменяет SNAP_WALLPAPER_COMMAND в snap-wallpaper.service.
-Логика: как smooth-wallpaper-slideshow (следующая картинка по имени,
-учёт паузы wallpaper-paused.json), сохраняет исходные цвета и не вызывает tone_sync.py.
+Replaces SNAP_WALLPAPER_COMMAND in snap-wallpaper.service.
+Logic: like smooth-wallpaper-slideshow (next picture by name,
+honors the wallpaper-paused.json pause), keeps original colors and does not call tone_sync.py.
 
-  snap-wallpaper-bw.py            # следующая картинка -> цветная версия в GNOME и hyprpaper
-  snap-wallpaper-bw.py --dry-run  # только показать, что будет следующей
-  snap-wallpaper-bw.py --force    # ручная смена (снап): менять даже при паузе
+  snap-wallpaper-bw.py            # next picture -> color version in GNOME and hyprpaper
+  snap-wallpaper-bw.py --dry-run  # only show what comes next
+  snap-wallpaper-bw.py --force    # manual change (snap): change even while paused
 
-Пауза (wallpaper-paused.json) блокирует только автоматику (таймер).
-Ручной вызов со снапа помечается демоном env RICE_WALLPAPER_FORCE=1
-(или флагом --force) и меняет обои один раз, не снимая паузу.
+The pause (wallpaper-paused.json) blocks only automation (the timer).
+A manual snap invocation is marked by the daemon with env RICE_WALLPAPER_FORCE=1
+(or the --force flag) and changes the wallpaper once, without lifting the pause.
 """
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-WALL_DIR = Path.home() / "Wallpapers"
-SLIDESHOW_DIR = WALL_DIR / "1-slideshow"  # папка режима «слайдшоу + снап» (интервал — в *.timer)
+WALL_DIR = Path.home() / ".projects/Wallpapers"
+SLIDESHOW_DIR = WALL_DIR / "1-slideshow"  # folder of the "slideshow + snap" mode (interval in *.timer)
 BW_DIR = WALL_DIR / "bw"
 PAUSED = Path.home() / ".config/wallpaper-change/wallpaper-paused.json"
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -33,7 +33,7 @@ RICE_STATE = Path.home() / ".config/rice-wallpaper/state.json"
 
 
 def state_brightness() -> int:
-    """Яркость из настройки обоев: 0..150 (только осветление; 0 — как есть)."""
+    """Brightness from the wallpaper setting: 0..150 (brighten only; 0 — as-is)."""
     try:
         return int(json.loads(RICE_STATE.read_text()).get("wallpaper_brightness", 0))
     except Exception:
@@ -41,7 +41,7 @@ def state_brightness() -> int:
 
 
 def state_grid_smooth() -> int:
-    """Сглаживание сетки тона из Super+Z: 0..100 (0 — как в оригинале)."""
+    """Tone-grid smoothing from Super+Z: 0..100 (0 — as in the original)."""
     try:
         return int(json.loads(RICE_STATE.read_text()).get("wallpaper_grid_smooth", 0))
     except Exception:
@@ -56,7 +56,7 @@ def is_paused() -> bool:
 
 
 def list_wallpapers() -> list[Path]:
-    # Источник режима слайдшоу — 1-slideshow/; если пусто — фолбэк в корень Wallpapers
+    # Slideshow-mode source — 1-slideshow/; if empty, falls back to the Wallpapers root
     folder = SLIDESHOW_DIR if SLIDESHOW_DIR.is_dir() else WALL_DIR
     files = sorted(
         (p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in EXTS),
@@ -85,9 +85,9 @@ def uri_to_path(uri: str) -> Path | None:
 
 
 def original_stem(path: Path) -> str:
-    """кэш/ushio-color.jpg -> 'ushio' (чтобы найти позицию в очереди)."""
+    """cache/ushio-color.jpg -> 'ushio' (to find the position in the queue)."""
     stem = path.stem
-    return re.sub(r"-(?:bw|color)[+-]?\d*(g\d+)?$", "", stem)
+    return re.sub(r"-(?:bw|color)[+-]?\d*(?:g\d+(?:nb\d*)?)?$", "", stem)
 
 
 def find_current_index(wallpapers: list[Path]) -> int:
@@ -97,7 +97,7 @@ def find_current_index(wallpapers: list[Path]) -> int:
     for i, p in enumerate(wallpapers):
         if p.resolve() == cur.resolve():
             return i
-    # Текущая картинка — копия из кэша: ищем оригинал по стему
+    # Current picture is a cache copy: find the original by stem
     stem = original_stem(cur)
     for i, p in enumerate(wallpapers):
         if p.stem == stem:
@@ -109,9 +109,9 @@ def render_color(src: Path) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
     bright = max(0, min(150, state_brightness()))
     smooth = max(0, min(100, state_grid_smooth()))
-    suffix = "-color" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
+    suffix = "-color" + (f"{bright:+d}" if bright else "") + (f"g{smooth}nb2" if smooth else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
-    # Кэш: таймер крутит часто, конвертировать по кругу незачем.
+    # Cache: the timer fires often, no need to reconvert in a loop.
     if not (dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime):
         from PIL import Image, ImageEnhance
 
@@ -121,10 +121,17 @@ def render_color(src: Path) -> Path:
                 factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
                 im = ImageEnhance.Brightness(im).enhance(factor)
             if smooth:
-                from PIL import ImageFilter
+                # Median filter applies only to flat areas: outlines
+                # stay sharp (mask from the Max/Min filter difference).
+                from PIL import ImageChops, ImageFilter, ImageOps
 
-                smoothed = im.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(1.5))
-                im = Image.blend(im, smoothed, smooth / 100.0)
+                smoothed = im.filter(ImageFilter.MedianFilter(5))
+                edges = ImageChops.difference(
+                    im.filter(ImageFilter.MaxFilter(3)),
+                    im.filter(ImageFilter.MinFilter(3)),
+                ).convert("L").filter(ImageFilter.MaxFilter(5))
+                flat = ImageOps.invert(edges).point(lambda p: p * smooth // 100)
+                im = Image.composite(smoothed, im, flat)
             im.save(dst, quality=90)
     shutil.copy2(dst, BW_DIR / "current.jpg")
     return dst
@@ -149,11 +156,11 @@ def main() -> int:
         return 0
     wallpapers = list_wallpapers()
     if not wallpapers:
-        print("snap-wallpaper-bw: нет картинок в ~/Wallpapers", file=sys.stderr)
+        print("snap-wallpaper-bw: no pictures in ~/.projects/Wallpapers", file=sys.stderr)
         return 1
     idx = find_current_index(wallpapers)
     nxt = wallpapers[0] if idx == -1 else wallpapers[(idx + 1) % len(wallpapers)]
-    print(f"следующая: {nxt.name} -> цветная обработанная версия в {BW_DIR}")
+    print(f"next: {nxt.name} -> color processed version in {BW_DIR}")
     if dry:
         return 0
     apply(render_color(nxt))

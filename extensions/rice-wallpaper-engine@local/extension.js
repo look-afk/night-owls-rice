@@ -1,5 +1,5 @@
-// Rice Wallpaper Engine — меню режимов обоев по Super+Z (иконка в панели).
-// Вся логика — ~/ricing/scripts/wallpaper-engine.py (зовётся через ~/.local/bin/rice-wallpaper-engine).
+// Rice Wallpaper Engine — wallpaper mode menu on Super+Z (panel icon).
+// All logic lives in ~/.projects/ricing/scripts/wallpaper-engine.py (called via ~/.local/bin/rice-wallpaper-engine).
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -14,9 +14,9 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 const CLI = GLib.get_home_dir() + '/.local/bin/rice-wallpaper-engine';
 const STATE_FILE = GLib.get_home_dir() + '/.config/rice-wallpaper/state.json';
 const MODE_LABELS = {
-    static: 'Статик (одна картинка)',
-    video: 'Видео (Hanabi)',
-    slideshow: 'Слайдшоу 15 сек + снап',
+    static: 'Static (single image)',
+    video: 'Video (Hanabi)',
+    slideshow: 'Slideshow 15 sec + snap',
 };
 
 function runCli(args) {
@@ -25,7 +25,7 @@ function runCli(args) {
         proc.init(null);
         proc.wait_async(null, () => {});
     } catch (e) {
-        console.error(`[rice-wallpaper] не удалось запустить ${CLI}: ${e.message}`);
+        console.error(`[rice-wallpaper] failed to launch ${CLI}: ${e.message}`);
     }
 }
 
@@ -76,7 +76,7 @@ export default class RiceWallpaperEngine extends Extension {
         });
         this._indicator.menu.addMenuItem(this._soundItem);
 
-        const nextItem = new PopupMenu.PopupMenuItem('Следующие обои (текущий режим)');
+        const nextItem = new PopupMenu.PopupMenuItem('Next wallpaper (current mode)');
         nextItem.connect('activate', () => {
             runCli(['next']);
             this._refreshSoon();
@@ -125,13 +125,13 @@ export default class RiceWallpaperEngine extends Extension {
         const mode = state.mode ?? 'slideshow';
         const current = mode === 'video' ? state.video_file
             : mode === 'static' ? state.static_file : null;
-        this._statusItem.label.text = `Режим: ${MODE_LABELS[mode] ?? mode}` +
+        this._statusItem.label.text = `Mode: ${MODE_LABELS[mode] ?? mode}` +
             (current ? ` — ${current}` : '');
         for (const [m, item] of Object.entries(this._modeItems))
             item.setOrnament(m === mode
                 ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
         this._soundItem.label.text = state.video_muted === false
-            ? 'Звук видео: ВКЛ (выключить)'
-            : 'Звук видео: ВЫКЛ (включить)';
+            ? 'Video sound: ON (mute)'
+            : 'Video sound: OFF (unmute)';
     }
 }

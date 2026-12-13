@@ -10,8 +10,8 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 // Zero-based workspace index -> fixed wallpaper. Workspace 0 stays dynamic.
 const STATIC_WALLPAPERS = new Map([
-    [1, 'file:///home/look/Wallpapers/static/bw-deathnote-1920x1080.jpg'],
-    [2, 'file:///home/look/Wallpapers/static/bw-chainsawman-3840x2160.jpg'],
+    [1, 'file:///home/look/.projects/Wallpapers/static/bw-deathnote-1920x1080.jpg'],
+    [2, 'file:///home/look/.projects/Wallpapers/static/bw-chainsawman-3840x2160.jpg'],
 ]);
 
 // snap-action picker (Super+Z GUI): place it bottom-right. Wayland clients
@@ -19,7 +19,7 @@ const STATIC_WALLPAPERS = new Map([
 // compositor moves it. Same logic/flag as the standalone snap-corner@local
 // extension, duplicated here so it also works without a re-login.
 const SNAP_APP_ID = 'local.look.SnapAction';
-const SNAP_TITLE = 'Щелчок';
+const SNAP_TITLE = 'Snap';
 const SNAP_MARGIN = 14;
 
 const PANEL_BACKGROUND_SOURCE_NAME = 'bms-panel-blurred-widget-source';

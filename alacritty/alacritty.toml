@@ -1,4 +1,4 @@
-# Alacritty в той же монохромной палитре, что Kitty (раньше был тёплый #1a1110).
+# Alacritty uses the same monochrome palette as Kitty (it used to be a warm #1a1110).
 [window]
 padding = { x = 12, y = 12 }
 opacity = 0.94
@@ -21,7 +21,7 @@ text = "#000000"
 background = "#ffffff"
 text = "#000000"
 
-# ANSI-градиент чёрный→белый, как в kitty.conf
+# ANSI black→white gradient, as in kitty.conf
 [colors.normal]
 black = "#000000"
 red = "#1f1f1f"

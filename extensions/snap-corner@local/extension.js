@@ -4,7 +4,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const APP_ID = 'local.look.SnapAction';
-const TITLE = 'Щелчок';
+const TITLE = 'Snap';
 const MARGIN = 14;
 const MAX_TRIES = 30;
 

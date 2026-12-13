@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Делает зацикленное видео-обои из картинки (эффект Кена Бёрнса туда-обратно).
+"""Makes a looping video wallpaper from an image (Ken Burns effect back and forth).
 
-  make-video-wallpaper.py [картинка] [-o выход.mp4] [--seconds 12] [--bw]
+  make-video-wallpaper.py [image] [-o output.mp4] [--seconds 12] [--bw]
 
-По умолчанию: картинка ~/Wallpapers/bw/current.jpg (текущие ч/б обои),
-выход ~/Videos/<имя_картинки>-motion.mp4. Ставить в Hanabi:
+By default: image ~/.projects/Wallpapers/bw/current.jpg (current B/W wallpaper),
+output ~/Videos/<image_name>-motion.mp4. Set it in Hanabi:
   gsettings set org.gnome.shell.extensions.hanabi video-path /home/look/Videos/xxx.mp4
-Нужен ffmpeg (sudo apt install ffmpeg) и Pillow.
+Requires ffmpeg (sudo apt install ffmpeg) and Pillow.
 """
 from __future__ import annotations
 
@@ -25,11 +25,11 @@ FPS = 30
 def frame_at(img, t: float, duration: float):
     from PIL import Image
 
-    """Треугольная волна зума 1.0 -> 1.18 -> 1.0: стык конца с началом бесшовный."""
+    """Triangular zoom wave 1.0 -> 1.18 -> 1.0: the end-to-start join is seamless."""
     phase = (t % duration) / duration  # 0..1
     tri = 1.0 - abs(1.0 - 2.0 * phase)  # 0 -> 1 -> 0
     zoom = 1.0 + 0.18 * tri
-    # Лёгкий дрейф центра туда-обратно, тоже бесшовно
+    # Gentle center drift back and forth, also seamless
     cx = 0.5 + 0.06 * math.sin(2 * math.pi * phase)
     cy = 0.5 + 0.04 * math.cos(2 * math.pi * phase)
     cw, ch = img.width / zoom, img.height / zoom
@@ -40,25 +40,25 @@ def frame_at(img, t: float, duration: float):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Картинка -> зацикленное видео-обои 1080p")
-    ap.add_argument("image", nargs="?", default=str(Path.home() / "Wallpapers/bw/current.jpg"))
+    ap = argparse.ArgumentParser(description="Image -> looping 1080p video wallpaper")
+    ap.add_argument("image", nargs="?", default=str(Path.home() / ".projects/Wallpapers/bw/current.jpg"))
     ap.add_argument("-o", "--output", default=None)
     ap.add_argument("--seconds", type=float, default=12.0)
-    ap.add_argument("--bw", action="store_true", help="предварительно обесцветить (если вход цветной)")
+    ap.add_argument("--bw", action="store_true", help="desaturate first (if the input is color)")
     args = ap.parse_args()
 
     if not shutil.which("ffmpeg"):
-        print("Нет ffmpeg: sudo apt install ffmpeg", file=sys.stderr)
+        print("No ffmpeg: sudo apt install ffmpeg", file=sys.stderr)
         return 1
     try:
         from PIL import Image, ImageOps
     except ImportError:
-        print("Нет Pillow: pip install --user Pillow", file=sys.stderr)
+        print("No Pillow: pip install --user Pillow", file=sys.stderr)
         return 1
 
     src = Path(args.image).expanduser()
     if not src.is_file():
-        print(f"Не нашёл картинку: {src}", file=sys.stderr)
+        print(f"Image not found: {src}", file=sys.stderr)
         return 1
     out = Path(args.output).expanduser() if args.output else (
         Path.home() / "Videos" / f"{src.stem}-motion.mp4"
@@ -78,7 +78,7 @@ def main() -> int:
         for i in range(n):
             frame_at(im, i / FPS, args.seconds).save(frames_dir / f"f{i:05d}.jpg", quality=88)
             if i % 90 == 0:
-                print(f"кадр {i}/{n}", flush=True)
+                print(f"frame {i}/{n}", flush=True)
 
     subprocess.run([
         "ffmpeg", "-y", "-framerate", str(FPS), "-i", str(frames_dir / "f%05d.jpg"),
@@ -86,8 +86,8 @@ def main() -> int:
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out),
     ], check=True)
     shutil.rmtree(frames_dir, ignore_errors=True)
-    print(f"Готово: {out} ({out.stat().st_size // 1024} KB)")
-    print("Поставить в Hanabi:")
+    print(f"Done: {out} ({out.stat().st_size // 1024} KB)")
+    print("Set it in Hanabi:")
     print(f"  gsettings set org.gnome.shell.extensions.hanabi video-path '{out}'")
     return 0
 

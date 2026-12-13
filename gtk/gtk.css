@@ -1,6 +1,6 @@
 /*
- * Монохромный акцент для GTK3/GTK4/Libadwaita поверх Adwaita-dark.
- * Убивает синий Yaru-accent: выбранное — белым по чёрному.
+ * Monochrome accent for GTK3/GTK4/Libadwaita on top of Adwaita-dark.
+ * Kills the blue Yaru accent: selection is white on black.
  */
 @define-color accent_color #ffffff;
 @define-color accent_bg_color #ffffff;
@@ -12,7 +12,7 @@
 @define-color error_bg_color #ffffff;
 @define-color error_fg_color #000000;
 
-/* Скругление окон чуть мягче стокового — в духе decoration.rounding = 12 */
+/* Window corners slightly softer than stock — in the spirit of decoration.rounding = 12 */
 window,
 headerbar,
 .titlebar {
@@ -24,7 +24,7 @@ window.fullscreen {
   border-radius: 0;
 }
 
-/* Тонкие нейтральные скроллбары */
+/* Thin, neutral scrollbars */
 scrollbar slider {
   background-color: rgba(255, 255, 255, 0.35);
   border-radius: 8px;
@@ -34,9 +34,9 @@ scrollbar slider:hover {
   background-color: #ffffff;
 }
 
-/* ===== Стеклянные меню и поповеры (GTK3 + GTK4) =====
- * Полупрозрачный тёмный фон, тонкая белая рамка, скругления и мягкая тень.
- * Работает в DING (меню рабочего стола), Nautilus, диалогах и поповерах. */
+/* ===== Glass menus and popovers (GTK3 + GTK4) =====
+ * Semi-transparent dark background, thin white border, rounded corners and a soft shadow.
+ * Works in DING (desktop menu), Nautilus, dialogs and popovers. */
 menu,
 .menu,
 popover.menu,
@@ -95,10 +95,10 @@ tooltip {
   color: #ffffff;
 }
 
-/* ===== Стеклянные окна и диалоги (GTK3 + GTK4) =====
- * Раньше стекло было только у меню и поповеров, а окна и нативные
- * диалоги (например, подтверждение удаления в VS Code) оставались
- * непрозрачными. Ниже — общий тёмный стеклянный слой. */
+/* ===== Glass windows and dialogs (GTK3 + GTK4) =====
+ * Previously glass was applied only to menus and popovers, while windows and native
+ * dialogs (for example, the delete confirmation in VS Code) remained
+ * opaque. Below is a shared dark glass layer. */
 window,
 window.background,
 window.background.csd,
@@ -114,7 +114,7 @@ window.fullscreen.background {
   background-color: rgba(12, 12, 12, 0.94);
 }
 
-/* Диалоги — чуть прозрачнее, с тонкой рамкой и тенью. */
+/* Dialogs are a bit more transparent, with a thin border and shadow. */
 dialog.background,
 messagedialog.background,
 window.dialog.background,
@@ -128,7 +128,7 @@ window.background.messagedialog {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* Заголовки окон и диалогов — лёгкая стеклянная полоса. */
+/* Window and dialog title bars — a light glass strip. */
 headerbar,
 .titlebar,
 window.background .titlebar,
@@ -143,7 +143,7 @@ messagedialog.background .titlebar {
   box-shadow: none;
 }
 
-/* Контентные области не заливают стекло непрозрачным фоном. */
+/* Content areas do not cover the glass with an opaque background. */
 window.background .view,
 window.background treeview.view,
 window.background list,
@@ -162,7 +162,7 @@ window.background .dialog-action-area {
   background-image: none;
 }
 
-/* Кнопки в шапке и диалогах остаются читаемыми, но не глухими. */
+/* Buttons in title bars and dialogs stay readable but not solid. */
 headerbar button,
 dialog button,
 messagedialog button {
@@ -189,10 +189,10 @@ messagedialog .dialog-action-area button:hover {
   background-color: rgba(255, 255, 255, 0.10);
 }
 
-/* ===== DING: ПОЛНОСТЬЮ ПРОЗРАЧНОЕ окно рабочего стола =====
- * Окно DING (иконки на рабочем столе) максимизировано и без исключения
- * выше красилось в rgba(12,12,12,0.94) — чёрный слой поверх обоев.
- * Селекторы с тремя классами специфичнее window.maximized.background. */
+/* ===== DING: FULLY TRANSPARENT desktop window =====
+ * The DING window (desktop icons) is maximized and used to be painted
+ * rgba(12,12,12,0.94) across the board — a black layer over the wallpaper.
+ * Three-class selectors are more specific than window.maximized.background. */
 window.desktopwindow,
 window.desktopwindow.background,
 window.desktopwindow.maximized,

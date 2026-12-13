@@ -2,19 +2,19 @@
 
 Independent project. It is **not called or configured by Snap Telegram**.
 
-Advance a smooth GNOME wallpaper slideshow through `~/Wallpapers`.
+Advance a smooth GNOME wallpaper slideshow through `~/.projects/Wallpapers`.
 
 Requirements:
 
 - GNOME (`gsettings`, schema `org.gnome.desktop.background`);
 - Python 3.11+;
 - system `PyGObject` / `GdkPixbuf` (`gi.repository.GdkPixbuf`);
-- readable image files in `~/Wallpapers`.
+- readable image files in `~/.projects/Wallpapers`.
 
 Run without installing:
 
 ```bash
-cd ~/wallpaper-change
+cd ~/.projects/wallpaper-change
 python3 wallpaper_change.py
 ```
 
@@ -73,7 +73,7 @@ forces `GDK_BACKEND=x11` and the picker moves itself bottom-right via
 `monitor_workarea_right-14px`). As a second path for native-Wayland launches,
 the tiny `snap-corner@local` shell extension (`gnome-extension/snap-corner@local/`,
 installed to `~/.local/share/gnome-shell/extensions/`, seeded in
-`org.gnome.shell enabled-extensions`) moves the picker (title «Щелчок» /
+`org.gnome.shell enabled-extensions`) moves the picker (title "Snap" /
 app id `local.look.SnapAction`) itself; the same logic is duplicated in the
 already-enabled `static-workspaces@local` extension. New extension code only
 loads at the next login (the shell caches modules/`ExtensionInfo` per
@@ -82,16 +82,16 @@ layer-shell still wins on wlroots compositors that support it.
 
 Choose what a snap runs:
 
-1. **Ничего не делать** — snap is ignored;
-2. **Менять обои** — `~/.local/bin/smooth-wallpaper-slideshow` (default);
-3. **Выключить все компы** — sends `/broadcast shutdown 0` to `@pcrc1224_bot`
+1. **Do nothing** — snap is ignored;
+2. **Change wallpaper** — `~/.local/bin/smooth-wallpaper-slideshow` (default);
+3. **Shut down all PCs** — sends `/broadcast shutdown 0` to `@pcrc1224_bot`
    via `snap_broadcast.py`, reusing the `~/snap-telegram` Telethon session
    and `.env` (`TELEGRAM_RECIPIENT`/`TELEGRAM_MESSAGE`). Check it safely with
    `~/snap-telegram/.venv/bin/python snap_broadcast.py --dry-run` (connects
    and resolves the bot, sends nothing);
-4. **Выключить этот комп** — GNOME SessionManager `Shutdown` (cancelable
+4. **Shut down this PC** — GNOME SessionManager `Shutdown` (cancelable
    dialog), falling back to `systemctl poweroff`;
-5. **Сетап** — `snap_setup.py` opens VS Code, Firefox tabs
+5. **Setup** — `snap_setup.py` opens VS Code, Firefox tabs
    (`https://lms.yandex.ru/courses/1569/groups/57753` and
    `https://excalidraw.com`) and Feishin (`flatpak run org.jeffvli.feishin`),
    all detached. It is idempotent: a running VS Code/Feishin is not relaunched,
@@ -114,7 +114,7 @@ stays stopped, and nothing changes automatically afterwards until unfreezed.
 At the bottom the picker shows the live microphone peak level against the
 snap trigger threshold (`SNAP_THRESHOLD` of `snap-wallpaper.service`,
 default 0.18): the GUI taps the same `pw-record` stream as the daemon and
-turns red above «пик >= порог».
+turns red above "peak >= threshold".
 
 Note the snap detector is a percussive-transient heuristic: claps/keyboard
 hits can also trigger it, so a shutdown preset fires on those too.
@@ -128,34 +128,34 @@ config file > `SNAP_WALLPAPER_COMMAND` env > default wallpaper command.
 
 The ⚙ button (top-right of the picker, next to ×) switches to a separate
 settings page — snap options 1–5 and the level meter are not shown there;
-**← Назад** (or ⚙ again) returns. The page holds:
+**← Back** (or ⚙ again) returns. The page holds:
 
-- **Обои (Ricing)** — the rice-wallpaper modes (Статик / Видео (Hanabi) /
-  Слайдшоу+снап), the video-sound toggle and "next wallpaper" buttons, all
-  via the `rice-wallpaper-engine` CLI (`~/ricing/scripts/wallpaper-engine.py`).
+- **Wallpapers (Ricing)** — the rice-wallpaper modes (Static / Video (Hanabi) /
+  Slideshow+snap), the video-sound toggle and "next wallpaper" buttons, all
+  via the `rice-wallpaper-engine` CLI (`~/.projects/ricing/scripts/wallpaper-engine.py`).
   The former standalone `rice-wallpaper-engine@local` GNOME extension was
   removed as a duplicate claimant of the same Super+Z key; its CLI is what
-  the buttons call. Choosing Слайдшоу here also clears the freeze flag so
+  the buttons call. Choosing Slideshow here also clears the freeze flag so
   the timer it starts actually advances wallpapers;
-- **Интервал слайдшоу** — custom seconds, rewritten into
+- **Slideshow interval** — custom seconds, rewritten into
   `smooth-wallpaper-slideshow.timer` (On*Sec), then `daemon-reload` and a
   timer restart when active (default 15);
-- **Порог щелчка** — custom `SNAP_THRESHOLD`, rewritten into
+- **Snap threshold** — custom `SNAP_THRESHOLD`, rewritten into
   `snap-wallpaper.service` (`Environment=`), then `daemon-reload` and a
   service restart when active (default 0.18);
-- **Тон под обои** — four independent toggles, stored in
+- **Tone matched to wallpaper** — four independent toggles, stored in
   `~/.config/wallpaper-change/tone-sync.json` and applied immediately by
   `tone_sync.py`:
 
-- **Цвет системы** — GNOME `accent-color` becomes the nearest standard
+- **System color** — GNOME `accent-color` becomes the nearest standard
   accent to the current wallpaper's dominant colour (off → back to `blue`);
-- **Браузер** — a marked block in Firefox's `userChrome.css` (snap profile
+- **Browser** — a marked block in Firefox's `userChrome.css` (snap profile
   under `~/snap/firefox/...`) plus the `user.js` stylesheet pref; needs a
   Firefox restart to take effect;
 - **VS Code** — managed keys in `workbench.colorCustomizations` of
   `~/.config/Code/User/settings.json` (backup at `*.tone-sync.bak`, other
   settings preserved; applies live);
-- **Экран блокировки** — lock-screen picture
+- **Lock screen** — lock-screen picture
   (`org.gnome.desktop.screensaver picture-uri`) follows the wallpaper; the
   previous picture is remembered in `lockscreen-prev.txt` and restored
   when the toggle is switched off.
@@ -165,14 +165,14 @@ after each advance, so colours follow the slideshow (and stay put while
 the wallpaper is frozen). `python3 tone_sync.py status` shows the current
 wallpaper, dominant colour and toggles.
 
-## Login/boot theme kit (`~/login-theme/`)
+## Login/boot theme kit (`~/.projects/login-theme/`)
 
 Prepared (not installed — needs one interactive `sudo` run by the user):
-`sudo bash ~/login-theme/install.sh` sets the GDM login wallpaper (via
+`sudo bash ~/.projects/login-theme/install.sh` sets the GDM login wallpaper (via
 `~/set-gdm-wallpaper.sh`, B&W Death Note), a Plymouth boot splash
 (spinner-based `tone-anime` with a B&W Chainsaw Man watermark on black)
 and a minimal GRUB theme (Death Note background, plain boot menu).
-`--dry-run` previews every step. `sudo bash ~/login-theme/revert.sh`
+`--dry-run` previews every step. `sudo bash ~/.projects/login-theme/revert.sh`
 restores the previous Plymouth default (recorded in
 `plymouth-default.txt`, currently `bgrt`), `/etc/default/grub` (backup
 `grub.tone-bak`) and the stock GDM wallpaper. Sudo is only needed for

@@ -1,18 +1,18 @@
-# Монохромная палитра (единственный источник правды)
+# Monochrome palette (single source of truth)
 
-| Роль | Цвет |
+| Role | Color |
 |---|---|
-| Фон | `#000000` |
-| Панели (полупрозрачные) | `rgba(0,0,0,0.55)` — `#0000008c` |
-| Текст / акцент | `#ffffff` |
-| Приглушённый текст | `#a6a6a6` |
-| Вторичный приглушённый | `#8b8b8b` / `#707070` |
-| Неактивная рамка | `#404040` |
-| Разделители | `rgba(255,255,255,0.18)` |
+| Background | `#000000` |
+| Panels (semi-transparent) | `rgba(0,0,0,0.55)` — `#0000008c` |
+| Text / accent | `#ffffff` |
+| Muted text | `#a6a6a6` |
+| Secondary muted | `#8b8b8b` / `#707070` |
+| Inactive border | `#404040` |
+| Separators | `rgba(255,255,255,0.18)` |
 
-ANSI-градиент Kitty/Alacritty (color0–15) — тот же градиент чёрный→белый,
-поэтому `ls`, ошибки и fastfetch тоже монохромные.
+The Kitty/Alacritty ANSI gradient (color0–15) is the same black→white
+gradient, so `ls`, errors, and fastfetch are monochrome too.
 
-Шрифты: UI — Inter 11, моноширинный — JetBrains Mono 11/12.
-Иконки (GNOME): Adwaita. Курсор: DMZ-Black. Тема GTK: Adwaita-dark.
-Никакого синего Yaru-акцента нигде.
+Fonts: UI — Inter 11, monospace — JetBrains Mono 11/12.
+Icons (GNOME): Adwaita. Cursor: DMZ-Black. GTK theme: Adwaita-dark.
+No blue Yaru accent anywhere.

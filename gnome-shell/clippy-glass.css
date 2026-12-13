@@ -1,8 +1,8 @@
 /* === Night Owls glass overrides (local) ===
- * Полупрозрачные поповеры GNOME Shell: Clippy, меню топбара, календарь.
- * Источник: ~/ricing/gnome-shell/clippy-glass.css
- * Применяется в stylesheet.css расширения Clippy, потому что User Themes
- * не установлен. После обновления Clippy: ./scripts/apply-clippy-glass.sh
+ * Semi-transparent GNOME Shell popovers: Clippy, top-bar menu, calendar.
+ * Source: ~/.projects/ricing/gnome-shell/clippy-glass.css
+ * Applied in the Clippy extension's stylesheet.css because User Themes
+ * is not installed. After updating Clippy: ./scripts/apply-clippy-glass.sh
  */
 
 .popup-menu-content,
@@ -37,19 +37,19 @@
   color: #ffffff;
 }
 
-/* === Стеклянные модальные диалоги GNOME Shell ===
- * Выключение/перезагрузка, polkit, смена пароля и т.п. */
+/* === Glass modal dialogs in GNOME Shell ===
+ * Shutdown/reboot, polkit, password change, etc. */
 .modal-dialog {
   background-color: rgba(14, 14, 14, 0.78) !important;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
 }
 
-/* === Компактная верхняя панель ===
- * Yaru даёт каждому индикатору -natural-hpadding: 12px,
- * из-за чего между иконками получаются огромные промежутки.
- * !important нужен потому, что тема Yaru загружается с более высоким
- * приоритетом, чем stylesheet расширения. */
+/* === Compact top panel ===
+ * Yaru gives every indicator -natural-hpadding: 12px,
+ * which results in huge gaps between the icons.
+ * !important is needed because the Yaru theme loads with a higher
+ * priority than the extension's stylesheet. */
 #panel .panel-button {
   -natural-hpadding: 9px !important;
   -minimum-hpadding: 4px !important;
@@ -64,15 +64,15 @@
 #panel .panel-button .panel-status-indicators-box {
   spacing: 6px !important;
 }
-/* Иконки внутри общей «таблетки» быстрых настроек не раздуваем. */
+/* Do not inflate the icons inside the shared quick-settings "pill". */
 #panel .panel-button .panel-status-indicators-box > .system-status-icon {
   padding: 0 !important;
   margin: 0 !important;
 }
 
-/* Vitals: возвращаем стоковую геометрию (spacing: 11px, padding: 3px
- * и родные margin-right иконок). Общее правило .system-status-icon выше
- * иначе сжимает margin иконок Vitals до 1px — цифры прилипают к иконкам. */
+/* Vitals: restore the stock geometry (spacing: 11px, padding: 3px
+ * and the icons' native margin-right). The general .system-status-icon rule above
+ * would otherwise squeeze the Vitals icon margins down to 1px — numbers stick to the icons. */
 #panel .vitals-panel-menu {
   spacing: 11px !important;
   padding: 3px;

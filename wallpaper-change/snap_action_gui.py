@@ -81,19 +81,19 @@ TIMER_UNIT = "smooth-wallpaper-slideshow.timer"
 SNAP_UNIT = "snap-wallpaper.service"
 
 OPTIONS = [
-    ("none", "1. Ничего не делать", "щелчок игнорируется"),
-    ("wallpaper", "2. Менять обои", DEFAULT_COMMAND),
-    ("broadcast_shutdown", "3. Выключить все компы",
+    ("none", "1. Do nothing", "the snap is ignored"),
+    ("wallpaper", "2. Change wallpaper", DEFAULT_COMMAND),
+    ("broadcast_shutdown", "3. Shut down all PCs",
      "/broadcast shutdown 0 → @pcrc1224_bot"),
-    ("shutdown_self", "4. Выключить этот комп",
-     "выключит именно этот компьютер"),
-    ("setup", "5. Сетап", "VS Code · Firefox: LMS, Excalidraw · Feishin"),
+    ("shutdown_self", "4. Shut down this PC",
+     "will shut down exactly this computer"),
+    ("setup", "5. Setup", "VS Code · Firefox: LMS, Excalidraw · Feishin"),
 ]
 
 RICE_MODE_LABELS = {
-    "static": "Статик (одна картинка)",
-    "video": "Видео (Hanabi)",
-    "slideshow": "Слайдшоу + снап",
+    "static": "Static (single picture)",
+    "video": "Video (Hanabi)",
+    "slideshow": "Slideshow + snap",
 }
 
 CSS = """
@@ -370,7 +370,7 @@ class SnapActionApp(Gtk.Application):
 
     def _build(self) -> Gtk.Window:
         win = Gtk.Window(application=self)
-        win.set_title("Щелчок")
+        win.set_title("Snap")
         win.set_decorated(False)
         win.set_resizable(False)
         win.set_modal(False)
@@ -406,18 +406,18 @@ class SnapActionApp(Gtk.Application):
         card.append(inner)
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        title = Gtk.Label(label="Щелчок", xalign=0)
+        title = Gtk.Label(label="Snap", xalign=0)
         title.add_css_class("title")
         title.set_hexpand(True)
         header.append(title)
         self._gear_btn = Gtk.Button(label="⚙")
         self._gear_btn.add_css_class("closebtn")
-        self._gear_btn.set_tooltip_text("Настройки")
+        self._gear_btn.set_tooltip_text("Settings")
         self._gear_btn.connect("clicked", lambda *_: self._toggle_page())
         header.append(self._gear_btn)
         close_btn = Gtk.Button(label="×")
         close_btn.add_css_class("closebtn")
-        close_btn.set_tooltip_text("Закрыть (Esc)")
+        close_btn.set_tooltip_text("Close (Esc)")
         close_btn.connect("clicked", lambda *_: win.close())
         header.append(close_btn)
         inner.append(header)
@@ -437,10 +437,10 @@ class SnapActionApp(Gtk.Application):
         # to the current wallpaper at once.
         tone_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         toggles = load_tone_toggles()
-        for key, label in (("dynamic_color", "Цвет системы"),
-                           ("browser", "Браузер"),
+        for key, label in (("dynamic_color", "System color"),
+                           ("browser", "Browser"),
                            ("vscode", "VS Code"),
-                           ("lockscreen", "Экран блокировки")):
+                           ("lockscreen", "Lock screen")):
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             caption = Gtk.Label(label=label, xalign=0)
             caption.add_css_class("opt-title")
@@ -478,7 +478,7 @@ class SnapActionApp(Gtk.Application):
         # above): stops/starts the 15s timer right now.
         self._pause_btn = Gtk.Button()
         self._pause_btn.add_css_class("opt")
-        self._pause_btn.set_tooltip_text("Остановить/запустить авто-смену обоев")
+        self._pause_btn.set_tooltip_text("Stop/start automatic wallpaper change")
         self._pause_label = Gtk.Label(xalign=0, wrap=True)
         self._pause_label.add_css_class("opt-title")
         self._pause_btn.set_child(self._pause_label)
@@ -494,13 +494,13 @@ class SnapActionApp(Gtk.Application):
         self._main_page.append(self._level_bar)
         self._level_label = Gtk.Label(xalign=0)
         self._level_label.add_css_class("mono")
-        self._level_label.set_text(f"пик 0.00 · порог {self._threshold:.2f}")
+        self._level_label.set_text(f"peak 0.00 · threshold {self._threshold:.2f}")
         self._main_page.append(self._level_label)
 
         # ---- settings page (separate tab; items 1-5 not shown there) ----
         sp = self._settings_page
         back_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        back_btn = Gtk.Button(label="← Назад")
+        back_btn = Gtk.Button(label="← Back")
         back_btn.add_css_class("closebtn")
         back_btn.connect("clicked", lambda *_: self._set_page(False))
         back_row.append(back_btn)
@@ -508,7 +508,7 @@ class SnapActionApp(Gtk.Application):
         sp.append(Gtk.Separator())
 
         # Ricing wallpaper modes (logic stays in rice-wallpaper-engine CLI).
-        rice_title = Gtk.Label(label="Обои (Ricing)", xalign=0)
+        rice_title = Gtk.Label(label="Wallpapers (Ricing)", xalign=0)
         rice_title.add_css_class("section")
         sp.append(rice_title)
         self._rice_status = Gtk.Label(xalign=0, wrap=True)
@@ -537,15 +537,15 @@ class SnapActionApp(Gtk.Application):
         sound_btn.set_child(self._rice_sound_label)
         sound_btn.connect("clicked", lambda *_: self._toggle_rice_sound())
         sp.append(sound_btn)
-        next_btn = Gtk.Button(label="Следующие обои (режим ricing)")
+        next_btn = Gtk.Button(label="Next wallpaper (ricing mode)")
         next_btn.add_css_class("opt")
         next_btn.connect("clicked", lambda *_: self._rice_next())
         sp.append(next_btn)
-        # Сетка тона на обоях (полутоновый растр в артах): слайдер ПРОЗРАЧНОСТИ
-        # сетки 0..100 (0 — сетки нет, сглажена; 100 — как в оригинале).
-        # Внутри движок хранит обратную величину wallpaper_grid_smooth.
+        # Tone grid on the wallpaper (halftone raster in art): TRANSPARENCY slider
+        # of the grid 0..100 (0 — no grid, smoothed; 100 — as in the original).
+        # Internally the engine stores the inverse value wallpaper_grid_smooth.
         grid_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        grid_caption = Gtk.Label(label="Прозрачность сетки:", xalign=0)
+        grid_caption = Gtk.Label(label="Grid transparency:", xalign=0)
         grid_caption.add_css_class("opt-title")
         grid_row.append(grid_caption)
         adj = Gtk.Adjustment(lower=0, upper=100, step_increment=5, page_increment=10)
@@ -562,31 +562,31 @@ class SnapActionApp(Gtk.Application):
         grid_row.append(self._grid_value)
         sp.append(grid_row)
         grid_hint = Gtk.Label(
-            label="0 — сетки нет; 100 — как в оригинале (к видео не применяется)",
+            label="0 — no grid; 100 — as in the original (does not apply to video)",
             xalign=0, wrap=True)
         grid_hint.add_css_class("mono")
         sp.append(grid_hint)
         sp.append(Gtk.Separator())
 
         # Tone toggles moved here from the old gear expansion.
-        tone_title = Gtk.Label(label="Тон под обои", xalign=0)
+        tone_title = Gtk.Label(label="Tone matched to wallpaper", xalign=0)
         tone_title.add_css_class("section")
         sp.append(tone_title)
         sp.append(tone_box)
         sp.append(Gtk.Separator())
 
         # Custom slideshow interval (rewrites the systemd timer unit).
-        int_title = Gtk.Label(label="Интервал слайдшоу", xalign=0)
+        int_title = Gtk.Label(label="Slideshow interval", xalign=0)
         int_title.add_css_class("section")
         sp.append(int_title)
         int_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        int_caption = Gtk.Label(label="Каждые, сек:", xalign=0)
+        int_caption = Gtk.Label(label="Every, sec:", xalign=0)
         int_caption.add_css_class("opt-title")
         int_row.append(int_caption)
         self._interval_spin = Gtk.SpinButton.new_with_range(5, 3600, 5)
         self._interval_spin.set_value(current_interval())
         int_row.append(self._interval_spin)
-        int_apply = Gtk.Button(label="Применить")
+        int_apply = Gtk.Button(label="Apply")
         int_apply.add_css_class("closebtn")
         int_apply.connect("clicked", lambda *_: self._apply_interval())
         int_row.append(int_apply)
@@ -597,18 +597,18 @@ class SnapActionApp(Gtk.Application):
         sp.append(Gtk.Separator())
 
         # Custom snap threshold (rewrites the service Environment=).
-        thr_title = Gtk.Label(label="Порог щелчка", xalign=0)
+        thr_title = Gtk.Label(label="Snap threshold", xalign=0)
         thr_title.add_css_class("section")
         sp.append(thr_title)
         thr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        thr_caption = Gtk.Label(label="Порог (0.01–1.00):", xalign=0)
+        thr_caption = Gtk.Label(label="Threshold (0.01–1.00):", xalign=0)
         thr_caption.add_css_class("opt-title")
         thr_row.append(thr_caption)
         self._threshold_spin = Gtk.SpinButton.new_with_range(0.01, 1.0, 0.01)
         self._threshold_spin.set_digits(3)
         self._threshold_spin.set_value(self._threshold)
         thr_row.append(self._threshold_spin)
-        thr_apply = Gtk.Button(label="Применить")
+        thr_apply = Gtk.Button(label="Apply")
         thr_apply.add_css_class("closebtn")
         thr_apply.connect("clicked", lambda *_: self._apply_threshold())
         thr_row.append(thr_apply)
@@ -680,7 +680,7 @@ class SnapActionApp(Gtk.Application):
                    else state.get("static_file") if mode == "static" else None)
         if self._rice_status is not None:
             self._rice_status.set_text(
-                f"режим ricing: {RICE_MODE_LABELS.get(mode, mode)}"
+                f"ricing mode: {RICE_MODE_LABELS.get(mode, mode)}"
                 + (f" — {current}" if current else ""))
         for m, btn in self._rice_rows.items():
             active = m == mode
@@ -688,16 +688,16 @@ class SnapActionApp(Gtk.Application):
             self._rice_dots[m].set_text("●" if active else "○")
         if self._rice_sound_label is not None:
             self._rice_sound_label.set_text(
-                "Звук видео: ВКЛ (выключить)" if state.get("video_muted") is False
-                else "Звук видео: ВЫКЛ (включить)")
+                "Video sound: ON (mute)" if state.get("video_muted") is False
+                else "Video sound: OFF (unmute)")
         if getattr(self, "_grid_scale", None) is not None:
             self._grid_scale.set_value(float(100 - int(state.get("wallpaper_grid_smooth", 0) or 0)))
         if self._interval_hint is not None:
             self._interval_hint.set_text(
-                f"сейчас: каждые {current_interval()} сек (таймер)")
+                f"now: every {current_interval()} sec (timer)")
         if self._threshold_hint is not None:
             self._threshold_hint.set_text(
-                f"сейчас: порог {snap_threshold():.2f} (служба щелчка)")
+                f"now: threshold {snap_threshold():.2f} (snap service)")
         return GLib.SOURCE_REMOVE
 
     def _pick_rice_mode(self, mode: str) -> None:
@@ -761,7 +761,7 @@ class SnapActionApp(Gtk.Application):
         self._threshold = snap_threshold()
         if self._level_label is not None:
             self._level_label.set_text(
-                f"пик 0.00 · порог {self._threshold:.2f}")
+                f"peak 0.00 · threshold {self._threshold:.2f}")
         self._refresh_rice()
 
     def _on_tone_toggle(self, key: str, active: bool) -> None:
@@ -781,7 +781,7 @@ class SnapActionApp(Gtk.Application):
             self._pause_btn.set_css_classes(
                 ["opt", "opt-active"] if paused else ["opt"])
             self._pause_label.set_text(
-                "▶ Разморозить обои" if paused else "⏸ Заморозить обои")
+                "▶ Unfreeze wallpaper" if paused else "⏸ Freeze wallpaper")
         self._refresh_rice()
 
     # -- live sound level vs trigger threshold --------------------------------
@@ -789,7 +789,7 @@ class SnapActionApp(Gtk.Application):
         if shutil.which("pw-record") is None:
             if self._level_label is not None:
                 self._level_label.set_text(
-                    f"звук: нет pw-record · порог {self._threshold:.2f}")
+                    f"sound: no pw-record · threshold {self._threshold:.2f}")
             return
         command = [
             "pw-record", "--raw", "--format", "s16",
@@ -836,9 +836,9 @@ class SnapActionApp(Gtk.Application):
         self._level_bar.set_value(min(1.0, level))
         hot = peak >= self._threshold
         self._level_bar.set_css_classes(["hot"] if hot else [])
-        suffix = " · выше порога — щелчок!" if hot else ""
+        suffix = " · above threshold — snap!" if hot else ""
         self._level_label.set_text(
-            f"пик {peak:.2f} · порог {self._threshold:.2f}{suffix}")
+            f"peak {peak:.2f} · threshold {self._threshold:.2f}{suffix}")
         return GLib.SOURCE_REMOVE
 
 

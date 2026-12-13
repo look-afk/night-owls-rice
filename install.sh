@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Полная установка монохромного райсинга Night Owls.
-#   ./install.sh              пакеты (sudo) + конфиги + GNOME + расширения + обои
-#   ./install.sh --skip-apt   без sudo: только конфиги/GNOME/обои, без EGO-расширений
-#   ./install.sh --no-gnome   не трогать gsettings
-#   ./install.sh --no-wallpaper не конвертировать обои
-# Перед заменой каждый конфиг копируется в ~/ricing/backup/<дата-время>/.
+# Full installation of the monochrome Night Owls rice.
+#   ./install.sh              packages (sudo) + configs + GNOME + extensions + wallpapers
+#   ./install.sh --skip-apt   no sudo: configs/GNOME/wallpapers only, no EGO extensions
+#   ./install.sh --no-gnome   do not touch gsettings
+#   ./install.sh --no-wallpaper do not convert wallpapers
+# Before replacement, each config is copied to ~/.projects/ricing/backup/<date-time>/.
 set -euo pipefail
 
 RICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,7 +17,7 @@ for a in "$@"; do
     --skip-apt) SKIP_APT=1 ;;
     --no-gnome) APPLY_GNOME=0 ;;
     --no-wallpaper) DO_WALLPAPER=0 ;;
-    *) echo "Неизвестный флаг: $a" >&2; exit 2 ;;
+    *) echo "Unknown flag: $a" >&2; exit 2 ;;
   esac
 done
 
@@ -28,7 +28,7 @@ backup_and_link() { # src dst
   mkdir -p "$(dirname "$dst")"
   if [ -e "$dst" ] || [ -L "$dst" ]; then
     if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
-      echo "  уже стоит: $dst"
+      echo "  already installed: $dst"
       return
     fi
     cp -a "$dst" "$BACKUP/$(echo "${dst#$HOME/}" | tr '/' '__')" 2>/dev/null || true
@@ -38,11 +38,11 @@ backup_and_link() { # src dst
   echo "  -> $dst"
 }
 
-echo "== Пакеты =="
+echo "== Packages =="
 if [ "$SKIP_APT" -eq 0 ]; then
   sudo apt-get update -qq || true
-  # По одному, чтобы отсутствующий в репах пакет не валил всю установку.
-  # swaync/swww в Ubuntu 26.04 нет — вместо них mako + hyprpaper.
+  # One by one, so a package missing from the repos does not break the whole install.
+  # swaync/swww do not exist in Ubuntu 26.04 — mako + hyprpaper instead.
   PACKAGES="hyprland hyprpaper hyprlock hypridle waybar wofi mako-notifier grim slurp wl-clipboard \
 xdg-desktop-portal-hyprland qt6-wayland network-manager-gnome blueman pavucontrol \
 starship eza bat fzf brightnessctl wireplumber imagemagick gnome-tweaks nwg-look gstreamer1.0-gtk4 gir1.2-gst-plugins-base-1.0 gir1.2-gst-plugins-extra-1.0 gstreamer1.0-libav ffmpeg"
@@ -54,12 +54,12 @@ starship eza bat fzf brightnessctl wireplumber imagemagick gnome-tweaks nwg-look
       FAILED="$FAILED $pkg(not-in-repo)"
     fi
   done
-  [ -n "$FAILED" ] && echo "  Не встали (продолжаем):$FAILED" || echo "  Все пакеты из списка установлены."
+  [ -n "$FAILED" ] && echo "  Failed to install (continuing):$FAILED" || echo "  All packages from the list are installed."
 else
-  echo "  Пропущено (--skip-apt). Hyprland появится после полной установки."
+  echo "  Skipped (--skip-apt). Hyprland will appear after a full installation."
 fi
 
-echo "== Конфиги (симлинки в ~/ricing, бэкап в $BACKUP) =="
+echo "== Configs (symlinks into ~/.projects/ricing, backup in $BACKUP) =="
 backup_and_link "$RICE_DIR/hypr/hyprland.conf"  "$CFG/hypr/hyprland.conf"
 backup_and_link "$RICE_DIR/hypr/hyprpaper.conf" "$CFG/hypr/hyprpaper.conf"
 backup_and_link "$RICE_DIR/hypr/hyprlock.conf"  "$CFG/hypr/hyprlock.conf"
@@ -77,7 +77,7 @@ backup_and_link "$RICE_DIR/btop/themes/monochrome.theme" "$CFG/btop/themes/monoc
 backup_and_link "$RICE_DIR/fastfetch/config.jsonc" "$CFG/fastfetch/config.jsonc"
 backup_and_link "$RICE_DIR/starship/starship.toml" "$CFG/starship.toml"
 
-# Скрипты рисования — в PATH под короткими именами для биндов/сервисов
+# Wallpaper scripts — in PATH under short names for binds/services
 mkdir -p "$HOME/.local/bin"
 ln -sf "$RICE_DIR/scripts/wallpaper-bw.py" "$HOME/.local/bin/rice-wallpaper-bw"
 ln -sf "$RICE_DIR/scripts/screenshot.sh"   "$HOME/.local/bin/rice-screenshot"
@@ -90,43 +90,44 @@ chmod +x "$RICE_DIR/scripts/wallpaper-bw.py" "$RICE_DIR/scripts/screenshot.sh" \
          "$RICE_DIR/scripts/apply-clippy-glass.sh" "$RICE_DIR/scripts/set-gdm-wallpaper.sh" \
          "$RICE_DIR/install.sh" "$RICE_DIR/uninstall.sh" "$RICE_DIR/apply-gnome.sh"
 
-# btop: выбрать монохромную тему в существующем конфиге
+# btop: select the monochrome theme in the existing config
 if [ -f "$CFG/btop/btop.conf" ] && ! grep -q '^color_theme = "monochrome"' "$CFG/btop/btop.conf"; then
   cp -a "$CFG/btop/btop.conf" "$BACKUP/btop.conf"
   sed -i 's/^color_theme = .*/color_theme = "monochrome"/' "$CFG/btop/btop.conf"
   echo "  btop: color_theme=monochrome"
 fi
 
-# bash: добавить монохромный prompt/алиасы один раз (fastfetch-блок в .bashrc не трогаем)
+# bash: add the monochrome prompt/aliases once (the fastfetch block in .bashrc is left untouched)
 if ! grep -q '>>> rice monochrome >>>' "$HOME/.bashrc"; then
   echo "" >> "$HOME/.bashrc"
   cat "$RICE_DIR/bash/rice.bash" >> "$HOME/.bashrc"
-  echo "  ~/.bashrc: добавлен блок rice monochrome"
+  echo "  ~/.bashrc: rice monochrome block added"
 fi
 
-echo "== Медиа-папки (wallpapers/music/snap — всё внутри репозитория) =="
+echo "== Media folders (wallpapers/music/snap — everything inside the repo) =="
 mkdir -p "$RICE_DIR/wallpapers/1-slideshow" "$RICE_DIR/wallpapers/2-video" \
          "$RICE_DIR/wallpapers/3-static" "$RICE_DIR/wallpapers/bw" "$RICE_DIR/music"
 ensure_media_link() { # target link
   local target="$1" link="$2"
   if [ -L "$link" ]; then
     if [ "$(readlink -f "$link")" = "$(readlink -f "$target")" ]; then
-      echo "  уже стоит: $link"
+      echo "  already installed: $link"
     else
-      echo "  ВНИМАНИЕ: $link указывает в другое место — не трогаю."
+      echo "  WARNING: $link points elsewhere — leaving it untouched."
     fi
   elif [ ! -e "$link" ]; then
     ln -s "$target" "$link"; echo "  -> $link"
   else
-    echo "  ВНИМАНИЕ: $link — обычная папка; перенеси содержимое в $target и запусти снова."
+    echo "  WARNING: $link is a regular folder; move its contents to $target and run again."
   fi
 }
-ensure_media_link "$RICE_DIR/wallpapers"       "$HOME/Wallpapers"
-ensure_media_link "$RICE_DIR/music"            "$HOME/Music"
-ensure_media_link "$RICE_DIR/wallpaper-change" "$HOME/wallpaper-change"
+ensure_media_link "$RICE_DIR/wallpapers"       "$HOME/.projects/Wallpapers"
+# Music lives in a separate regular folder ~/Music (Navidrome .library), not a symlink.
+echo "  Music: separate ~/Music folder already in place"
+ensure_media_link "$RICE_DIR/wallpaper-change" "$HOME/.projects/wallpaper-change"
 
-echo "== systemd-юниты (снап + таймер слайдшоу) =="
-# Очередь обоев крутит snap-wallpaper-bw.py (монохром, без tone_sync — акцент остаётся белым).
+echo "== systemd units (snap + slideshow timer) =="
+# The wallpaper queue is driven by snap-wallpaper-bw.py (monochrome, no tone_sync — the accent stays white).
 USER_UNITS="$HOME/.config/systemd/user"
 mkdir -p "$USER_UNITS"
 backup_and_link "$RICE_DIR/systemd/smooth-wallpaper-slideshow.service" "$USER_UNITS/smooth-wallpaper-slideshow.service"
@@ -135,11 +136,11 @@ backup_and_link "$RICE_DIR/systemd/snap-wallpaper.service"              "$USER_U
 if command -v systemctl >/dev/null 2>&1; then
   systemctl --user daemon-reload 2>/dev/null || true
   systemctl --user enable snap-wallpaper.service 2>/dev/null || true
-  echo "  snap-wallpaper включён; таймер слайдшоу НЕ включён (безопасный старт: статика)."
-  echo "  Включить слайдшоу 15 сек: systemctl --user enable --now smooth-wallpaper-slideshow.timer"
+  echo "  snap-wallpaper enabled; slideshow timer NOT enabled (safe start: static)."
+  echo "  Enable the 15-sec slideshow: systemctl --user enable --now smooth-wallpaper-slideshow.timer"
 fi
 
-echo "== Локальные GNOME-расширения (extensions/) =="
+echo "== Local GNOME extensions (extensions/) =="
 install_local_extension() { # src-dir name
   local src="$1" name="$2" dst="$HOME/.local/share/gnome-shell/extensions/$2"
   mkdir -p "$(dirname "$dst")"
@@ -163,53 +164,53 @@ def set_lists(uuid, enabled):
     s.set_strv('enabled-extensions', en)
     s.set_strv('disabled-extensions', dis)
 set_lists('static-workspaces@local', True)
-# snap-corner и rice-wallpaper-engine не включаем: второй дублирует Super+Z GUI снапа.
+# snap-corner and rice-wallpaper-engine are not enabled: the latter duplicates the snap Super+Z GUI.
 set_lists('snap-corner@local', False)
 set_lists('rice-wallpaper-engine@local', False)
 PY
-echo "  static-workspaces включён; новые расширения подхватит следующий вход в сессию."
+echo "  static-workspaces enabled; new extensions will load on the next login."
 
-echo "== EGO-расширения (best effort; без сети просто предупредит) =="
+echo "== EGO extensions (best effort; warns if there is no network) =="
 for uuid in clipboard-history@alexsaveau.dev caffeine@patapon.info blur-my-shell@aunetx Vitals@CoreCoding.com hanabi-extension@jeffshee.github.io; do
   if [ -d "$HOME/.local/share/gnome-shell/extensions/$uuid" ]; then
-    echo "  уже стоит: $uuid"
+    echo "  already installed: $uuid"
   elif gnome-extensions install "$uuid" >/dev/null 2>&1; then
-    echo "  поставлено: $uuid"
+    echo "  installed: $uuid"
   else
-    echo "  НЕ встал: $uuid — поставь вручную с extensions.gnome.org"
+    echo "  FAILED: $uuid — install manually from extensions.gnome.org"
   fi
 done
 
-echo "== Стекло Clippy + состояние движка обоев =="
+echo "== Clippy glass + wallpaper engine state =="
 if [ -d "$HOME/.local/share/gnome-shell/extensions/clipboard-history@alexsaveau.dev" ]; then
-  bash "$RICE_DIR/scripts/apply-clippy-glass.sh" || echo "  apply-clippy-glass не прошёл — запусти позже вручную."
+  bash "$RICE_DIR/scripts/apply-clippy-glass.sh" || echo "  apply-clippy-glass failed — run it manually later."
 fi
 CFG_STATE="$CFG/rice-wallpaper"
 mkdir -p "$CFG_STATE"
 [ -f "$CFG_STATE/state.json" ] || cp "$RICE_DIR/config/rice-wallpaper/state.json" "$CFG_STATE/state.json"
-echo "  состояние: $CFG_STATE/state.json (по умолчанию — статика, видео без звука)"
+echo "  state: $CFG_STATE/state.json (default — static, video without sound)"
 
 echo "== GNOME (gsettings) =="
-[ "$APPLY_GNOME" -eq 1 ] && bash "$RICE_DIR/apply-gnome.sh" || echo "  Пропущено (--no-gnome)."
+[ "$APPLY_GNOME" -eq 1 ] && bash "$RICE_DIR/apply-gnome.sh" || echo "  Skipped (--no-gnome)."
 
-echo "== Ч/б обои =="
+echo "== B/W wallpapers =="
 if [ "$DO_WALLPAPER" -eq 1 ]; then
-  python3 "$RICE_DIR/scripts/wallpaper-bw.py" || echo "  Не сконвертировал обои — запусти вручную позже."
+  python3 "$RICE_DIR/scripts/wallpaper-bw.py" || echo "  Wallpapers not converted — run manually later."
 else
-  echo "  Пропущено (--no-wallpaper)."
+  echo "  Skipped (--no-wallpaper)."
 fi
 
 cat <<EOF
 
-Готово. Бэкап прежних конфигов: $BACKUP
-Откат:  ~/ricing/uninstall.sh
+Done. Backup of previous configs: $BACKUP
+Rollback: ~/.projects/ricing/uninstall.sh
 
-Дальше:
-  1. Заверши сессию и зайди снова (новые расширения без этого не загрузятся).
-     На экране логина GDM при желании можно выбрать «Hyprland» (шестерёнка справа внизу).
-  2. Режимы обоев: Super+Z -> «Щелчок» -> ⚙ -> «Обои (Ricing)»
-     (или CLI: rice-wallpaper-engine set-mode static|video|slideshow).
-  3. Слайдшоу по таймеру (15 сек) — по желанию:
+Next:
+  1. Log out and log back in (new extensions will not load otherwise).
+     On the GDM login screen you can optionally pick "Hyprland" (gear icon bottom-right).
+  2. Wallpaper modes: Super+Z -> "Snap" -> gear -> "Wallpapers (Ricing)"
+     (or CLI: rice-wallpaper-engine set-mode static|video|slideshow).
+  3. Timer slideshow (15 sec) — optional:
      systemctl --user enable --now smooth-wallpaper-slideshow.timer
-  4. Свои картинки — в ~/ricing/wallpapers/, свою музыку — в ~/ricing/music/.
+  4. Your pictures go to ~/.projects/ricing/wallpapers/, your music to ~/.projects/ricing/music/.
 EOF

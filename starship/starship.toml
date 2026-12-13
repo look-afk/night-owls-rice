@@ -1,5 +1,5 @@
-# Монохромный Starship: только белый/серый, никакого цвета.
-# Подключение — в bash/rice.bash (строка >>> rice monochrome >>> в ~/.bashrc).
+# Monochrome Starship: only white/gray, no color at all.
+# Hooked up in bash/rice.bash (the >>> rice monochrome >>> line in ~/.bashrc).
 add_newline = true
 format = "$directory$git_branch$git_status$python$cmd_duration$character"
 right_format = "$time"

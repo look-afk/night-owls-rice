@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""'Сетап' snap action: open VS Code, Firefox tabs and Feishin — once.
+"""'Setup' snap action: open VS Code, Firefox tabs and Feishin — once.
 
 Idempotent: whatever is already open is left alone.
 - VS Code / Feishin: launched only if no such process is running.

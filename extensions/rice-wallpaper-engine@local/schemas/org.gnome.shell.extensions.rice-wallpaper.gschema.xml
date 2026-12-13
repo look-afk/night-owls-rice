@@ -3,7 +3,7 @@
   <schema id="org.gnome.shell.extensions.rice-wallpaper" path="/org/gnome/shell/extensions/rice-wallpaper/">
     <key name="toggle-menu" type="as">
       <default>['&lt;Super&gt;z']</default>
-      <summary>Открыть меню выбора режима обоев</summary>
+      <summary>Open the wallpaper mode selection menu</summary>
     </key>
   </schema>
 </schemalist>

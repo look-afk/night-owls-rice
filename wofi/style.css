@@ -1,4 +1,4 @@
-/* Монохромный Wofi под Waybar/Hyprland. */
+/* Monochrome Wofi to match Waybar/Hyprland. */
 window {
   margin: 0;
   border: 1px solid rgba(255, 255, 255, 0.35);

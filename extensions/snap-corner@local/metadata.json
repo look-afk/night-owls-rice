@@ -1,7 +1,7 @@
 {
   "uuid": "snap-corner@local",
   "name": "Snap Corner",
-  "description": "Place the snap-action picker window (local.look.SnapAction / title Щелчок) in the bottom-right corner. GNOME/Mutter does not support wlr-layer-shell, so the compositor itself moves the window.",
+  "description": "Place the snap-action picker window (local.look.SnapAction / title Snap) in the bottom-right corner. GNOME/Mutter does not support wlr-layer-shell, so the compositor itself moves the window.",
   "shell-version": ["50"],
   "version": 2
 }

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Обработка обоев с сохранением цвета: исходник -> ~/Wallpapers/bw/<name>-color.jpg
+"""Wallpaper processing that preserves color: source -> ~/.projects/Wallpapers/bw/<name>-color.jpg
 
-Ставит результат в GNOME (gsettings) и, если запущен Hyprland, в hyprpaper.
-Так твои цветные аниме-обои остаются как есть, а рабочий стол сохраняет исходные цвета.
+Applies the result in GNOME (gsettings) and, if Hyprland is running, in hyprpaper.
+Your colorful anime wallpapers stay as they are, while the desktop keeps the original colors.
 
-Примеры:
-  wallpaper-bw.py                          # текущий обои из GNOME
-  wallpaper-bw.py ~/Wallpapers/friren.png  # конкретный файл
-  wallpaper-bw.py --random                 # случайный из ~/Wallpapers
-  wallpaper-bw.py --no-apply               # только сконвертировать
+Examples:
+  wallpaper-bw.py                          # current GNOME wallpaper
+  wallpaper-bw.py ~/.projects/Wallpapers/friren.png  # a specific file
+  wallpaper-bw.py --random                 # a random one from ~/.projects/Wallpapers
+  wallpaper-bw.py --no-apply               # convert only, do not apply
 """
 from __future__ import annotations
 
@@ -20,14 +20,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-BW_DIR = Path.home() / "Wallpapers" / "bw"
+BW_DIR = Path.home() / ".projects/Wallpapers" / "bw"
 CURRENT = BW_DIR / "current.jpg"
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 STATE_PATH = Path.home() / ".config/rice-wallpaper/state.json"
 
 
 def state_brightness() -> int:
-    """Яркость из настройки обоев: 0..150 (только осветление; 0 — как есть)."""
+    """Brightness from the wallpaper setting: 0..150 (brighten only; 0 — as-is)."""
     try:
         return int(json.loads(STATE_PATH.read_text()).get("wallpaper_brightness", 0))
     except Exception:
@@ -35,7 +35,7 @@ def state_brightness() -> int:
 
 
 def state_grid_smooth() -> int:
-    """Сглаживание сетки тона из Super+Z: 0..100 (0 — как в оригинале)."""
+    """Tone-grid smoothing from Super+Z: 0..100 (0 — as in the original)."""
     try:
         return int(json.loads(STATE_PATH.read_text()).get("wallpaper_grid_smooth", 0))
     except Exception:
@@ -54,30 +54,30 @@ def current_gnome_wallpaper() -> Path | None:
     if uri.startswith("file://"):
         uri = uri[len("file://"):]
     p = Path(uri)
-    # Не конвертируем саму кэш-копию повторно в бесконечный цикл
+    # Do not reconvert the cache copy itself in an endless loop
     if p.resolve() == CURRENT.resolve() if CURRENT.exists() else False:
         return None
     return p if p.is_file() else None
 
 
 def pick_random() -> Path | None:
-    wall = Path.home() / "Wallpapers"
+    wall = Path.home() / ".projects/Wallpapers"
     files = [p for p in wall.iterdir() if p.is_file() and p.suffix.lower() in EXTS]
-    # bw/ не рекурсивим: там уже кэш обработанных изображений
+    # Do not recurse into bw/: it already holds a cache of processed images
     return random.choice(files) if files else None
 
 
 def render_color(src: Path, brightness: int | None = None, grid_smooth: int | None = None) -> Path:
     BW_DIR.mkdir(parents=True, exist_ok=True)
-    # Файл из кэша не обрабатываем повторно
-    if BW_DIR in src.resolve().parents:
+    # Do not process a cache file again
+    if BW_DIR.resolve() in src.resolve().parents:
         shutil.copy2(src, CURRENT)
         return src
     bright = state_brightness() if brightness is None else int(brightness)
     bright = max(0, min(150, bright))
     smooth = state_grid_smooth() if grid_smooth is None else int(grid_smooth)
     smooth = max(0, min(100, smooth))
-    suffix = "-color" + (f"{bright:+d}" if bright else "") + (f"g{smooth}" if smooth else "")
+    suffix = "-color" + (f"{bright:+d}" if bright else "") + (f"g{smooth}nb2" if smooth else "")
     dst = BW_DIR / f"{src.stem}{suffix}.jpg"
     if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
         shutil.copy2(dst, CURRENT)
@@ -91,15 +91,22 @@ def render_color(src: Path, brightness: int | None = None, grid_smooth: int | No
                 factor = max(0.2, min(2.5, 1.0 + bright / 100.0))
                 im = ImageEnhance.Brightness(im).enhance(factor)
             if smooth:
-                # Сглаживание полутоновой сетки/растра в арте: медиана + лёгкий блюр,
-                # бленд по слайдеру (0 — оригинал, 100 — сетки нет, мягче картинка).
-                from PIL import ImageFilter
+                # Halftone grid/raster smoothing ONLY on flat areas:
+                # lines and outlines stay original, so the wallpaper does not look
+                # blurred even at 100% slider. The mask is built from the difference
+                # of dilation/erosion — where there is an outline, smoothing is off.
+                from PIL import ImageChops, ImageFilter, ImageOps
 
-                smoothed = im.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(1.5))
-                im = Image.blend(im, smoothed, smooth / 100.0)
+                smoothed = im.filter(ImageFilter.MedianFilter(5))
+                edges = ImageChops.difference(
+                    im.filter(ImageFilter.MaxFilter(3)),
+                    im.filter(ImageFilter.MinFilter(3)),
+                ).convert("L").filter(ImageFilter.MaxFilter(5))
+                flat = ImageOps.invert(edges).point(lambda p: p * smooth // 100)
+                im = Image.composite(smoothed, im, flat)
             im.save(dst, quality=90)
     except ImportError:
-        # Фолбэк без Pillow: ffmpeg, если есть; иначе просто копия
+        # Fallback without Pillow: ffmpeg if available; otherwise a plain copy
         if shutil.which("ffmpeg"):
             eq = f"eq=brightness={max(0.0, min(1.0, bright / 100.0)):.2f}"
             subprocess.run(
@@ -107,7 +114,7 @@ def render_color(src: Path, brightness: int | None = None, grid_smooth: int | No
                 check=True, capture_output=True,
             )
         else:
-            print("Нужен Pillow: pip install --user Pillow — копирую как есть", file=sys.stderr)
+            print("Pillow required: pip install --user Pillow — copying as-is", file=sys.stderr)
             shutil.copy2(src, dst)
     shutil.copy2(dst, CURRENT)
     return dst
@@ -120,24 +127,24 @@ def apply(dst: Path) -> None:
             ["gsettings", "set", "org.gnome.desktop.background", key, uri],
             check=False,
         )
-    # Hyprland: если hyprpaper запущен, подхватит без перезапуска — через hyprctl
+    # Hyprland: if hyprpaper is running it picks this up without a restart — via hyprctl
     if shutil.which("hyprctl"):
         subprocess.run(
             ["hyprctl", "hyprpaper", "wallpaper", f",{dst}"],
             capture_output=True, check=False,
         )
-    print(f"Обои (цвет): {dst}")
+    print(f"Wallpaper (color): {dst}")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Обработка обоев с сохранением исходных цветов")
-    ap.add_argument("path", nargs="?", help="файл картинки (по умолчанию — текущие обои GNOME)")
-    ap.add_argument("--random", action="store_true", help="случайные обои из ~/Wallpapers")
-    ap.add_argument("--no-apply", action="store_true", help="только сконвертировать, не ставить")
+    ap = argparse.ArgumentParser(description="Wallpaper processing that preserves original colors")
+    ap.add_argument("path", nargs="?", help="image file (by default — the current GNOME wallpaper)")
+    ap.add_argument("--random", action="store_true", help="random wallpaper from ~/.projects/Wallpapers")
+    ap.add_argument("--no-apply", action="store_true", help="convert only, do not apply")
     ap.add_argument("--brightness", type=int, default=None,
-                    help="калибровка яркости 0..150 (только осветление) (по умолчанию — из state.json / Super+Z)")
+                    help="brightness calibration 0..150 (brighten only) (default — from state.json / Super+Z)")
     ap.add_argument("--grid-smooth", type=int, default=None,
-                    help="сглаживание сетки тона 0..100 (по умолчанию — из state.json / Super+Z)")
+                    help="tone-grid smoothing 0..100 (default — from state.json / Super+Z)")
     args = ap.parse_args()
 
     src = None
@@ -149,7 +156,7 @@ def main() -> int:
         src = current_gnome_wallpaper()
 
     if not src or not Path(src).is_file():
-        print("Не нашёл исходные обои. Укажи файл явно: wallpaper-bw.py ~/Wallpapers/xxx.png", file=sys.stderr)
+        print("Source wallpaper not found. Specify a file explicitly: wallpaper-bw.py ~/.projects/Wallpapers/xxx.png", file=sys.stderr)
         return 1
 
     dst = render_color(Path(src), brightness=args.brightness, grid_smooth=args.grid_smooth)

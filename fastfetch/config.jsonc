@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
-  // Монохром: один белый (ANSI 15) цвет на всё. Картинка слева в Kitty задаётся
-  // аргументами в ~/.bashrc (fastfetch --kitty-direct ...), здесь только текст.
-  // Имена полей — camelCase по --gen-config-full для fastfetch 2.57.
+  // Monochrome: a single white (ANSI 15) color for everything. The image on the left in Kitty is set
+  // by arguments in ~/.bashrc (fastfetch --kitty-direct ...); only text is configured here.
+  // Field names are camelCase per --gen-config-full for fastfetch 2.57.
   "display": {
     "separator": " : ",
     "color": {

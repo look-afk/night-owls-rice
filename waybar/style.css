@@ -1,4 +1,4 @@
-/* Монохромный Waybar: чёрное стекло, белый текст, активный воркспейс — инверсия. */
+/* Monochrome Waybar: black glass, white text, the active workspace is inverted. */
 * {
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
@@ -71,7 +71,7 @@ window#waybar {
   box-shadow: inset 0 -2px #ffffff;
 }
 
-/* Закреплённые запускалки, как любимые приложения в доке Ubuntu */
+/* Pinned launchers, like favorite apps in the Ubuntu dock */
 #custom-terminal,
 #custom-firefox,
 #custom-code,

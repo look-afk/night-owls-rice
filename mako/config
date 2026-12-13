@@ -1,4 +1,4 @@
-# Монохромные уведомления (mako — swaync в репозиториях Ubuntu нет).
+# Monochrome notifications (mako — swaync is not in the Ubuntu repositories).
 font=JetBrains Mono 11
 width=360
 height=140

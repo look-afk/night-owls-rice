@@ -1,7 +1,7 @@
 {
   "uuid": "rice-wallpaper-engine@local",
   "name": "Rice Wallpaper Engine",
-  "description": "Super+Z: выбор режима обоев — статик, видео (Hanabi) или слайдшоу 15 сек + снап. Логика: ~/ricing/scripts/wallpaper-engine.py",
+  "description": "Super+Z: choose a wallpaper mode — static, video (Hanabi), or slideshow 15 sec + snap. Logic: ~/.projects/ricing/scripts/wallpaper-engine.py",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "settings-schema": "org.gnome.shell.extensions.rice-wallpaper",
   "version": 1
