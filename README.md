@@ -12,11 +12,9 @@ Glass windows · color-true wallpapers · change wallpaper with a finger snap
 [![License](https://img.shields.io/badge/License-MIT-111111?style=flat-square)](LICENSE)
 [![Shell](https://img.shields.io/badge/Shell-Bash%20%7C%20Python-111111?style=flat-square)](#)
 
-<!-- TODO(maintainer): drop a desktop screenshot at docs/screenshot.png
-     (and optionally docs/snap.gif showing a finger-snap wallpaper change).
-     The image below will pick it up automatically. -->
+<!-- TODO(maintainer): optionally add docs/snap.gif showing a finger-snap wallpaper change. -->
 
-<img src="docs/screenshot.png" alt="Night Owls desktop" width="100%">
+<img src="docs/screenshot.jpg" alt="Night Owls desktop — fastfetch in Kitty over a monochrome wallpaper" width="100%">
 
 </div>
 
@@ -43,6 +41,16 @@ Glass windows · color-true wallpapers · change wallpaper with a finger snap
 - **Clippy clipboard** with history, search (`Super+V`) and a private mode (`Super+Shift+P`).
 - **Music:** Navidrome + Feishin with a **Night Owls** playlist ("Yofukashi no Uta" OST + Creepy Nuts). Media itself is not in git (see below).
 - **Hyprland included.** Full monochrome Hyprland configs (waybar, wofi, mako, hyprlock…) live alongside; the primary session is GNOME.
+
+## Gallery
+
+| Clean desktop — vending-machine wallpaper from the slideshow | Dotted solar-system wallpaper, pure black and white |
+|---|---|
+| <img src="docs/desktop-vending.jpg" alt="Clean monochrome desktop with vending-machine anime wallpaper" width="100%"> | <img src="docs/desktop-solar.jpg" alt="Solar system dotted monochrome wallpaper" width="100%"> |
+
+The slideshow **preserves your artwork's original colors** (shown here in the Hyprland session's workspace overview) — monochrome is the rice, not a filter forced on your pictures:
+
+<img src="docs/slideshow-color.jpg" alt="Color slideshow wallpaper preserved in original colors (Hyprland overview)" width="100%">
 
 ---
 
